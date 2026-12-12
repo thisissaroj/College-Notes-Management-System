@@ -3,7 +3,7 @@ const express = require("express");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const db = require("../config/db");
-
+const authMiddleware = require("../middleware/authMiddleware");
 const router = express.Router();
 
 // ================= REGISTER =================
@@ -140,3 +140,30 @@ router.post("/login", async (req, res) => {
 });
 
 module.exports = router;
+router.get("/profile", authMiddleware, async (req, res) => {
+    try {
+        const [users] = await db.promise().query(
+            "SELECT id, name, email, role, created_at, profile_picture FROM users WHERE id = ?",
+            [req.user.id]
+        );
+
+        if (users.length === 0) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found."
+            });
+        }
+
+        res.status(200).json({
+            success: true,
+            user: users[0]
+        });
+
+    } catch (error) {
+        console.error("PROFILE ERROR:", error);
+        res.status(500).json({
+            success: false,
+            message: "Could not retrieve profile."
+        });
+    }
+});

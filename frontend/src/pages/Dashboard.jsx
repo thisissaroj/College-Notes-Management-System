@@ -3,15 +3,52 @@ import { useEffect, useState } from "react";
 
 function Dashboard() {
     const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
     useEffect(() => {
-        const savedUser = localStorage.getItem("user");
+        const fetchProfile = async () => {
+            const token = localStorage.getItem("token");
 
-        if (savedUser) {
-            setUser(JSON.parse(savedUser));
-        } else {
-            window.location.href = "/login";
-        }
+            if (!token) {
+                window.location.href = "/login";
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    "http://localhost:5000/api/auth/profile",
+                    {
+                        method: "GET",
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("user");
+                    window.location.href = "/login";
+                    return;
+                }
+
+                setUser(data.user);
+                localStorage.setItem(
+                    "user",
+                    JSON.stringify(data.user)
+                );
+
+            } catch (err) {
+                setError("Unable to connect to the server. Please try again.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchProfile();
     }, []);
 
     const handleLogout = () => {
@@ -20,14 +57,24 @@ function Dashboard() {
         window.location.href = "/login";
     };
 
-    if (!user) {
+    if (loading) {
         return <p>Loading dashboard...</p>;
+    }
+
+    if (error) {
+        return <p>{error}</p>;
+    }
+
+    if (!user) {
+        return <p>Unable to load user information.</p>;
     }
 
     return (
         <div style={styles.page}>
             <div style={styles.card}>
-                <h1 style={styles.title}>📚 Student Dashboard</h1>
+                <h1 style={styles.title}>
+                    📚 Student Dashboard
+                </h1>
 
                 <p style={styles.welcome}>
                     Welcome, {user.name}!
@@ -37,20 +84,21 @@ function Dashboard() {
                     <h3>Account Information</h3>
 
                     <p><strong>Name:</strong> {user.name}</p>
-
                     <p><strong>Email:</strong> {user.email}</p>
-
                     <p><strong>Role:</strong> {user.role}</p>
 
                     <p>
                         <strong>Account Created:</strong>{" "}
                         {user.created_at
                             ? new Date(user.created_at).toLocaleString()
-                            : "Please log in again to refresh account details."}
+                            : "Not available"}
                     </p>
                 </div>
 
-                <button onClick={handleLogout} style={styles.button}>
+                <button
+                    onClick={handleLogout}
+                    style={styles.button}
+                >
                     Logout
                 </button>
             </div>
