@@ -36,6 +36,7 @@ function Dashboard() {
                 }
 
                 setUser(data.user);
+
                 localStorage.setItem(
                     "user",
                     JSON.stringify(data.user)
@@ -57,6 +58,10 @@ function Dashboard() {
         window.location.href = "/login";
     };
 
+    const handleNotesManagement = () => {
+        window.location.href = "/notes";
+    };
+
     if (loading) {
         return <p>Loading dashboard...</p>;
     }
@@ -72,6 +77,7 @@ function Dashboard() {
     return (
         <div style={styles.page}>
             <div style={styles.card}>
+
                 <h1 style={styles.title}>
                     📚 Student Dashboard
                 </h1>
@@ -80,6 +86,22 @@ function Dashboard() {
                     Welcome, {user.name}!
                 </p>
 
+                {/* Profile Picture */}
+                <div style={styles.profileContainer}>
+                    {user.profile_picture ? (
+                        <img
+                            src={`http://localhost:5000${user.profile_picture}`}
+                            alt="User Profile"
+                            style={styles.profilePicture}
+                        />
+                    ) : (
+                        <div style={styles.noPicture}>
+                            No Photo
+                        </div>
+                    )}
+                </div>
+
+                {/* Account Information */}
                 <div style={styles.info}>
                     <h3>Account Information</h3>
 
@@ -95,12 +117,22 @@ function Dashboard() {
                     </p>
                 </div>
 
+                {/* Notes Management Button */}
+                <button
+                    onClick={handleNotesManagement}
+                    style={styles.notesButton}
+                >
+                    📚 Notes Management
+                </button>
+
+                {/* Logout Button */}
                 <button
                     onClick={handleLogout}
                     style={styles.button}
                 >
                     Logout
                 </button>
+
             </div>
         </div>
     );
@@ -116,6 +148,7 @@ const styles = {
         padding: "20px",
         fontFamily: "Arial, sans-serif"
     },
+
     card: {
         background: "white",
         padding: "35px",
@@ -124,15 +157,43 @@ const styles = {
         maxWidth: "550px",
         boxShadow: "0 10px 30px rgba(0,0,0,0.08)"
     },
+
     title: {
         color: "#172554",
         textAlign: "center"
     },
+
     welcome: {
         textAlign: "center",
         fontSize: "20px",
         color: "#4169e1"
     },
+
+    profileContainer: {
+        display: "flex",
+        justifyContent: "center",
+        marginTop: "20px"
+    },
+
+    profilePicture: {
+        width: "120px",
+        height: "120px",
+        borderRadius: "50%",
+        objectFit: "cover",
+        border: "4px solid #4169e1"
+    },
+
+    noPicture: {
+        width: "120px",
+        height: "120px",
+        borderRadius: "50%",
+        background: "#e2e8f0",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        color: "#64748b"
+    },
+
     info: {
         background: "#f8fafc",
         padding: "20px",
@@ -140,10 +201,24 @@ const styles = {
         marginTop: "25px",
         lineHeight: "1.8"
     },
-    button: {
+
+    notesButton: {
         width: "100%",
         padding: "13px",
         marginTop: "25px",
+        background: "#16a34a",
+        color: "white",
+        border: "none",
+        borderRadius: "8px",
+        cursor: "pointer",
+        fontSize: "16px",
+        fontWeight: "bold"
+    },
+
+    button: {
+        width: "100%",
+        padding: "13px",
+        marginTop: "15px",
         background: "#4169e1",
         color: "white",
         border: "none",
