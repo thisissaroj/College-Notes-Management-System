@@ -1,17 +1,41 @@
+
 const express = require("express");
+const path = require("path");
 const db = require("./src/config/db");
 const cors = require("cors");
+
 require("dotenv").config();
 
 const logger = require("./src/middleware/logger");
 const notFound = require("./src/middleware/notFound");
 const errorHandler = require("./src/middleware/errorHandler");
+const authMiddleware = require("./src/middleware/authMiddleware");
 
 const app = express();
 
+// Basic middleware
 app.use(cors());
 app.use(express.json());
 app.use(logger);
+
+// Serve profile pictures
+app.use(
+    "/uploads/profiles",
+    express.static(
+        path.join(__dirname, "uploads", "profiles")
+    )
+);
+
+// Protect academic documents with JWT authentication
+app.use(
+    "/uploads/notes",
+    authMiddleware,
+    express.static(
+        path.join(__dirname, "uploads", "notes")
+    )
+);
+
+// API routes
 app.use("/api/auth", require("./src/routes/authRoutes"));
 app.use("/api/notes", require("./src/routes/notesRoutes"));
 
@@ -20,9 +44,13 @@ app.get("/", (req, res) => {
     res.send("College Notes Management System API is running!");
 });
 
-// Not Found Middleware (must come after routes)
+// Not Found Middleware
 app.use(notFound);
+
+// Error Handler
 app.use(errorHandler);
+
+// Start server
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {

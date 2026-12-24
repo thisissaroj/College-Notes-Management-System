@@ -1,0 +1,67 @@
+
+const multer = require("multer");
+const path = require("path");
+
+// Store files in separate folders
+const storage = multer.diskStorage({
+    destination: (req, file, cb) => {
+        if (file.fieldname === "profile_picture") {
+            cb(null, path.join(__dirname, "../../uploads/profiles"));
+        } else if (file.fieldname === "note_file") {
+            cb(null, path.join(__dirname, "../../uploads/notes"));
+        } else {
+            cb(new Error("Invalid upload field."));
+        }
+    },
+
+    filename: (req, file, cb) => {
+        const uniqueName =
+            Date.now() +
+            "-" +
+            Math.round(Math.random() * 1E9) +
+            path.extname(file.originalname).toLowerCase();
+
+        cb(null, uniqueName);
+    }
+});
+
+// Check allowed file types
+const fileFilter = (req, file, cb) => {
+    const allowedImages = ["image/jpeg", "image/png", "image/webp"];
+    const allowedDocuments = ["application/pdf"];
+
+    if (
+        file.fieldname === "profile_picture" &&
+        allowedImages.includes(file.mimetype)
+    ) {
+        return cb(null, true);
+    }
+
+    if (
+        file.fieldname === "note_file" &&
+        allowedDocuments.includes(file.mimetype)
+    ) {
+        return cb(null, true);
+    }
+
+    cb(new Error("Invalid file type. Please upload an allowed file."));
+};
+
+// Profile picture upload: maximum 2 MB
+const uploadProfilePicture = multer({
+    storage,
+    fileFilter,
+    limits: { fileSize: 2 * 1024 * 1024 }
+}).single("profile_picture");
+
+// Academic PDF upload: maximum 10 MB
+const uploadNoteFile = multer({
+    storage,
+    fileFilter,
+    limits: { fileSize: 10 * 1024 * 1024 }
+}).single("note_file");
+
+module.exports = {
+    uploadProfilePicture,
+    uploadNoteFile
+};
