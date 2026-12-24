@@ -1,4 +1,5 @@
 
+
 import { useEffect, useState } from "react";
 
 function Notes() {
@@ -8,14 +9,12 @@ function Notes() {
     const [notes, setNotes] = useState([]);
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
-    const [fileName, setFileName] = useState("");
-    const [filePath, setFilePath] = useState("");
+    const [selectedFile, setSelectedFile] = useState(null);
     const [editingId, setEditingId] = useState(null);
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
 
     const headers = {
-        "Content-Type": "application/json",
         Authorization: `Bearer ${token}`
     };
 
@@ -49,18 +48,56 @@ function Notes() {
         }
     };
 
+    // SELECT PDF FILE
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+
+        if (!file) {
+            setSelectedFile(null);
+            return;
+        }
+
+        if (
+            file.type !== "application/pdf" ||
+            !file.name.toLowerCase().endsWith(".pdf")
+        ) {
+            setMessage("Please select a PDF file.");
+            e.target.value = "";
+            setSelectedFile(null);
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            setMessage("PDF file must be smaller than 10 MB.");
+            e.target.value = "";
+            setSelectedFile(null);
+            return;
+        }
+
+        setMessage("");
+        setSelectedFile(file);
+    };
+
     // CREATE OR UPDATE NOTE
     const handleSubmit = async (e) => {
         e.preventDefault();
         setMessage("");
+
+        if (!editingId && !selectedFile) {
+            setMessage("Please select a PDF file.");
+            return;
+        }
+
         setLoading(true);
 
-        const noteData = {
-            title: title.trim(),
-            description: description.trim(),
-            file_name: fileName.trim(),
-            file_path: filePath.trim()
-        };
+        const formData = new FormData();
+
+        formData.append("title", title.trim());
+        formData.append("description", description.trim());
+
+        if (selectedFile) {
+            formData.append("note_file", selectedFile);
+        }
 
         try {
             const url = editingId
@@ -70,7 +107,7 @@ function Notes() {
             const response = await fetch(url, {
                 method: editingId ? "PUT" : "POST",
                 headers,
-                body: JSON.stringify(noteData)
+                body: formData
             });
 
             const data = await response.json();
@@ -80,22 +117,42 @@ function Notes() {
             } else {
                 setMessage(data.message);
                 clearForm();
-                fetchNotes();
+                await fetchNotes();
             }
         } catch (error) {
             setMessage("Cannot connect to the server.");
+        } finally {
+            setLoading(false);
         }
-
-        setLoading(false);
     };
 
     // EDIT NOTE
+
+    // OPEN PDF SECURELY
+    const handleOpenPDF = async (filePath) => {
+        try {
+            const response = await fetch(
+                `http://localhost:5000${filePath}`,
+                { headers }
+            );
+
+            if (!response.ok) {
+                setMessage("Could not open PDF. Please try again.");
+                return;
+            }
+
+            const blob = await response.blob();
+            const pdfUrl = URL.createObjectURL(blob);
+            window.open(pdfUrl, "_blank");
+        } catch (error) {
+            setMessage("Could not open PDF.");
+        }
+    };
     const handleEdit = (note) => {
         setEditingId(note.id);
         setTitle(note.title);
         setDescription(note.description || "");
-        setFileName(note.file_name);
-        setFilePath(note.file_path);
+        setSelectedFile(null);
 
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -121,27 +178,36 @@ function Notes() {
                 setMessage(data.message || "Delete failed.");
             } else {
                 setMessage(data.message);
-                fetchNotes();
+                await fetchNotes();
             }
         } catch (error) {
             setMessage("Cannot connect to the server.");
         }
     };
 
+    // CLEAR FORM
     const clearForm = () => {
         setTitle("");
         setDescription("");
-        setFileName("");
-        setFilePath("");
+        setSelectedFile(null);
         setEditingId(null);
+
+        const fileInput = document.getElementById("note_file");
+
+        if (fileInput) {
+            fileInput.value = "";
+        }
     };
 
+    // CHECK USER PERMISSIONS
     const canManage = (note) =>
-        user.role === "Admin" || note.uploaded_by === user.id;
+        user.role === "Admin" ||
+        Number(note.uploaded_by) === Number(user.id);
 
     return (
         <div style={styles.page}>
             <div style={styles.container}>
+
                 <header style={styles.header}>
                     <div>
                         <h1>📚 Notes Management</h1>
@@ -161,10 +227,16 @@ function Notes() {
                 </header>
 
                 <section style={styles.card}>
-                    <h2>{editingId ? "Update Note" : "Add New Note"}</h2>
+                    <h2>
+                        {editingId ? "Update Note" : "Add New Note"}
+                    </h2>
 
                     <form onSubmit={handleSubmit}>
-                        <label style={styles.label}>Note Title</label>
+
+                        <label style={styles.label}>
+                            Note Title
+                        </label>
+
                         <input
                             style={styles.input}
                             type="text"
@@ -175,7 +247,10 @@ function Notes() {
                             required
                         />
 
-                        <label style={styles.label}>Description</label>
+                        <label style={styles.label}>
+                            Description
+                        </label>
+
                         <textarea
                             style={styles.input}
                             value={description}
@@ -183,25 +258,30 @@ function Notes() {
                             placeholder="Describe your notes"
                         />
 
-                        <label style={styles.label}>File Name</label>
+                        <label style={styles.label}>
+                            {editingId
+                                ? "Replace PDF (Optional)"
+                                : "Select PDF File"}
+                        </label>
+
                         <input
+                            id="note_file"
                             style={styles.input}
-                            type="text"
-                            value={fileName}
-                            onChange={(e) => setFileName(e.target.value)}
-                            placeholder="Example: database-notes.pdf"
-                            required
+                            type="file"
+                            accept=".pdf,application/pdf"
+                            onChange={handleFileChange}
+                            required={!editingId}
                         />
 
-                        <label style={styles.label}>File Path</label>
-                        <input
-                            style={styles.input}
-                            type="text"
-                            value={filePath}
-                            onChange={(e) => setFilePath(e.target.value)}
-                            placeholder="Enter file location"
-                            required
-                        />
+                        <p style={styles.helpText}>
+                            Only PDF files are allowed. Maximum size: 10 MB.
+                        </p>
+
+                        {selectedFile && (
+                            <p style={styles.helpText}>
+                                Selected: {selectedFile.name}
+                            </p>
+                        )}
 
                         <button
                             style={styles.primaryButton}
@@ -210,7 +290,9 @@ function Notes() {
                         >
                             {loading
                                 ? "Saving..."
-                                : editingId ? "Update Note" : "Create Note"}
+                                : editingId
+                                    ? "Update Note"
+                                    : "Upload Note"}
                         </button>
 
                         {editingId && (
@@ -236,14 +318,23 @@ function Notes() {
                         notes.map((note) => (
                             <div key={note.id} style={styles.note}>
                                 <h3>{note.title}</h3>
+
                                 <p>{note.description}</p>
+
                                 <p>
                                     <strong>File:</strong> {note.file_name}
                                 </p>
+
                                 <p>
                                     <strong>Uploaded by:</strong>{" "}
                                     {note.uploaded_by_name}
                                 </p>
+                               <button
+    style={styles.primaryButton}
+    onClick={() => handleOpenPDF(note.file_path)}
+>
+    Open PDF
+</button>
 
                                 {canManage(note) && (
                                     <div>
@@ -266,6 +357,7 @@ function Notes() {
                         ))
                     )}
                 </section>
+
             </div>
         </div>
     );
@@ -278,10 +370,12 @@ const styles = {
         padding: "30px 15px",
         fontFamily: "Arial, sans-serif"
     },
+
     container: {
         maxWidth: "850px",
         margin: "auto"
     },
+
     header: {
         display: "flex",
         justifyContent: "space-between",
@@ -290,6 +384,7 @@ const styles = {
         gap: "15px",
         marginBottom: "25px"
     },
+
     card: {
         background: "white",
         padding: "25px",
@@ -297,12 +392,14 @@ const styles = {
         marginBottom: "25px",
         boxShadow: "0 5px 20px rgba(0,0,0,0.06)"
     },
+
     label: {
         display: "block",
         fontWeight: "bold",
         marginTop: "15px",
         marginBottom: "7px"
     },
+
     input: {
         width: "100%",
         padding: "12px",
@@ -311,6 +408,12 @@ const styles = {
         boxSizing: "border-box",
         fontSize: "15px"
     },
+
+    helpText: {
+        color: "#64748b",
+        fontSize: "13px"
+    },
+
     primaryButton: {
         background: "#4169e1",
         color: "white",
@@ -321,6 +424,7 @@ const styles = {
         marginTop: "15px",
         marginRight: "10px"
     },
+
     secondaryButton: {
         background: "#64748b",
         color: "white",
@@ -329,6 +433,7 @@ const styles = {
         borderRadius: "7px",
         cursor: "pointer"
     },
+
     deleteButton: {
         background: "#dc2626",
         color: "white",
@@ -338,6 +443,7 @@ const styles = {
         cursor: "pointer",
         marginTop: "15px"
     },
+
     note: {
         border: "1px solid #e2e8f0",
         padding: "18px",

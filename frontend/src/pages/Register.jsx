@@ -5,23 +5,57 @@ function Register() {
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [profilePicture, setProfilePicture] = useState(null);
+    const [preview, setPreview] = useState("");
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
+
+    const handlePictureChange = (e) => {
+        const file = e.target.files[0];
+
+        if (!file) return;
+
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            setMessage("Please select a JPG, PNG or WEBP image.");
+            e.target.value = "";
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            setMessage("Profile picture must be smaller than 2 MB.");
+            e.target.value = "";
+            return;
+        }
+
+        setProfilePicture(file);
+        setPreview(URL.createObjectURL(file));
+        setMessage("");
+    };
 
     const handleRegister = async (e) => {
         e.preventDefault();
         setMessage("");
+
+        if (!profilePicture) {
+            setMessage("Please select a profile picture.");
+            return;
+        }
+
         setLoading(true);
 
         try {
+            const formData = new FormData();
+
+            formData.append("name", name);
+            formData.append("email", email);
+            formData.append("password", password);
+            formData.append("profile_picture", profilePicture);
+
             const response = await fetch(
                 "http://localhost:5000/api/auth/register",
                 {
                     method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ name, email, password })
+                    body: formData
                 }
             );
 
@@ -35,6 +69,10 @@ function Register() {
             setName("");
             setEmail("");
             setPassword("");
+            setProfilePicture(null);
+            setPreview("");
+
+            e.target.reset();
 
         } catch (error) {
             setMessage(error.message);
@@ -47,13 +85,16 @@ function Register() {
         <div style={styles.page}>
             <div style={styles.card}>
                 <div style={styles.icon}>📚</div>
+
                 <h1 style={styles.title}>Create Account</h1>
+
                 <p style={styles.subtitle}>
                     Join your college learning community.
                 </p>
 
                 <form onSubmit={handleRegister}>
                     <label style={styles.label}>Full Name</label>
+
                     <input
                         type="text"
                         placeholder="Enter your full name"
@@ -64,6 +105,7 @@ function Register() {
                     />
 
                     <label style={styles.label}>Email Address</label>
+
                     <input
                         type="email"
                         placeholder="Enter your email"
@@ -74,6 +116,7 @@ function Register() {
                     />
 
                     <label style={styles.label}>Password</label>
+
                     <input
                         type="password"
                         placeholder="Create a password"
@@ -84,10 +127,42 @@ function Register() {
                         style={styles.input}
                     />
 
+                    <label style={styles.label}>
+                        Profile Picture (Required)
+                    </label>
+
+                    <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handlePictureChange}
+                        required
+                        style={styles.input}
+                    />
+
+                    {preview && (
+                        <div style={styles.previewContainer}>
+                            <img
+                                src={preview}
+                                alt="Profile preview"
+                                style={styles.preview}
+                            />
+                            <p style={styles.previewText}>
+                                Profile picture preview
+                            </p>
+                        </div>
+                    )}
+
+                    <p style={styles.help}>
+                        JPG, PNG or WEBP. Maximum size: 2 MB.
+                    </p>
+
                     <button
                         type="submit"
                         disabled={loading}
-                        style={styles.button}
+                        style={{
+                            ...styles.button,
+                            opacity: loading ? 0.7 : 1
+                        }}
                     >
                         {loading ? "Creating Account..." : "Create Account"}
                     </button>
@@ -101,7 +176,9 @@ function Register() {
                     Already have an account? <a href="/login">Login</a>
                 </p>
 
-                <a href="/" style={styles.home}>← Back to Home</a>
+                <a href="/" style={styles.home}>
+                    ← Back to Home
+                </a>
             </div>
         </div>
     );
@@ -125,7 +202,10 @@ const styles = {
         maxWidth: "420px",
         boxShadow: "0 10px 40px rgba(0,0,0,0.08)"
     },
-    icon: { fontSize: "45px", textAlign: "center" },
+    icon: {
+        fontSize: "45px",
+        textAlign: "center"
+    },
     title: {
         textAlign: "center",
         color: "#172554",
@@ -150,6 +230,27 @@ const styles = {
         borderRadius: "8px",
         fontSize: "15px",
         boxSizing: "border-box"
+    },
+    previewContainer: {
+        textAlign: "center",
+        marginBottom: "15px"
+    },
+    preview: {
+        width: "100px",
+        height: "100px",
+        objectFit: "cover",
+        borderRadius: "50%",
+        border: "3px solid #4169e1"
+    },
+    previewText: {
+        color: "#64748b",
+        fontSize: "13px"
+    },
+    help: {
+        color: "#64748b",
+        fontSize: "12px",
+        marginTop: "-10px",
+        marginBottom: "20px"
     },
     button: {
         width: "100%",

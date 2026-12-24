@@ -2,23 +2,23 @@
 const express = require("express");
 const db = require("../config/db");
 const authMiddleware = require("../middleware/authMiddleware");
+const { uploadNoteFile } = require("../middleware/uploadMiddleware");
 
 const router = express.Router();
 
-// CREATE NOTE
-router.post("/", authMiddleware, (req, res) => {
-    const { title, description, file_name, file_path } = req.body;
+// CREATE NOTE WITH PDF UPLOAD
+router.post("/", authMiddleware, uploadNoteFile, (req, res) => {
+    const { title, description } = req.body;
 
-    if (
-        !title?.trim() ||
-        !file_name?.trim() ||
-        !file_path?.trim()
-    ) {
+    if (!title || !title.trim() || !req.file) {
         return res.status(400).json({
             success: false,
-            message: "Title, file name and file path are required."
+            message: "Title and PDF file are required."
         });
     }
+
+    const fileName = req.file.originalname;
+    const filePath = `/uploads/notes/${req.file.filename}`;
 
     const sql = `
         INSERT INTO notes
@@ -30,9 +30,9 @@ router.post("/", authMiddleware, (req, res) => {
         sql,
         [
             title.trim(),
-            description || null,
-            file_name.trim(),
-            file_path.trim(),
+            description ? description.trim() : null,
+            fileName,
+            filePath,
             req.user.id
         ],
         (err, result) => {
@@ -49,7 +49,9 @@ router.post("/", authMiddleware, (req, res) => {
             return res.status(201).json({
                 success: true,
                 message: "Note created successfully.",
-                noteId: result.insertId
+                noteId: result.insertId,
+                fileName,
+                filePath
             });
         }
     );
@@ -86,24 +88,29 @@ router.get("/", authMiddleware, (req, res) => {
 });
 
 // UPDATE NOTE
-router.put("/:id", authMiddleware, (req, res) => {
-    const { title, description, file_name, file_path } = req.body;
+router.put("/:id", authMiddleware, uploadNoteFile, (req, res) => {
+    const { title, description } = req.body;
     const noteId = req.params.id;
 
-    if (
-        !title?.trim() ||
-        !file_name?.trim() ||
-        !file_path?.trim()
-    ) {
+    if (!title || !title.trim()) {
         return res.status(400).json({
             success: false,
-            message: "Title, file name and file path are required."
+            message: "Note title is required."
         });
     }
 
+    const fileName = req.file ? req.file.originalname : null;
+    const filePath = req.file
+        ? `/uploads/notes/${req.file.filename}`
+        : null;
+
     const sql = `
         UPDATE notes
-        SET title = ?, description = ?, file_name = ?, file_path = ?
+        SET
+            title = ?,
+            description = ?,
+            file_name = COALESCE(?, file_name),
+            file_path = COALESCE(?, file_path)
         WHERE id = ?
         AND (uploaded_by = ? OR ? = 'Admin')
     `;
@@ -112,9 +119,9 @@ router.put("/:id", authMiddleware, (req, res) => {
         sql,
         [
             title.trim(),
-            description || null,
-            file_name.trim(),
-            file_path.trim(),
+            description ? description.trim() : null,
+            fileName,
+            filePath,
             noteId,
             req.user.id,
             req.user.role
