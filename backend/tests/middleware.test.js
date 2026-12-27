@@ -101,3 +101,36 @@ test("error handler returns the supplied status and message", () => {
         message: "Invalid request"
     });
 });
+
+test("auth middleware rejects a non-Bearer authorization scheme", () => {
+    const req = { headers: { authorization: "Basic abc123" } };
+    const res = createResponse();
+    let nextCalled = false;
+
+    authMiddleware(req, res, () => {
+        nextCalled = true;
+    });
+
+    assert.equal(res.statusCode, 401);
+    assert.equal(res.body.message, "Access denied. No token provided.");
+    assert.equal(nextCalled, false);
+});
+
+test("auth middleware rejects an expired token", () => {
+    const token = jwt.sign(
+        { id: 8, role: "Normal User" },
+        process.env.JWT_SECRET,
+        { expiresIn: -1 }
+    );
+    const req = { headers: { authorization: `Bearer ${token}` } };
+    const res = createResponse();
+    let nextCalled = false;
+
+    authMiddleware(req, res, () => {
+        nextCalled = true;
+    });
+
+    assert.equal(res.statusCode, 401);
+    assert.equal(res.body.message, "Invalid or expired token.");
+    assert.equal(nextCalled, false);
+});
