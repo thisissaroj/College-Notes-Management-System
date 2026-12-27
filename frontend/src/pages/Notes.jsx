@@ -134,6 +134,15 @@ function Notes() {
 
     // OPEN PDF SECURELY
     const handleOpenPDF = async (filePath) => {
+        // Open the tab during the click event so the browser does not block it
+        // after the authenticated PDF request completes.
+        const pdfWindow = window.open("", "_blank");
+
+        if (!pdfWindow) {
+            setMessage("Please allow pop-ups to open the PDF.");
+            return;
+        }
+
         try {
             const response = await fetch(
                 apiUrl(filePath),
@@ -141,22 +150,19 @@ function Notes() {
             );
 
             if (!response.ok) {
+                pdfWindow.close();
                 setMessage("Could not open PDF. Please try again.");
                 return;
             }
 
             const blob = await response.blob();
             const pdfUrl = URL.createObjectURL(blob);
-            const pdfWindow = window.open(pdfUrl, "_blank");
+            pdfWindow.location.href = pdfUrl;
 
-            if (pdfWindow) {
-                // Release the temporary URL after the new tab has had time to load.
-                window.setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
-            } else {
-                URL.revokeObjectURL(pdfUrl);
-                setMessage("Please allow pop-ups to open the PDF.");
-            }
+            // Release the temporary URL after the new tab has had time to load.
+            window.setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
         } catch (error) {
+            pdfWindow.close();
             setMessage("Could not open PDF.");
         }
     };
