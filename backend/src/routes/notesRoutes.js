@@ -140,31 +140,19 @@ router.put("/:id", authMiddleware, uploadNoteFile, (req, res) => {
         ? `/uploads/notes/${req.file.filename}`
         : null;
 
-    const sql = `
-        UPDATE notes
-        SET
-            title = ?,
-            description = ?,
-            file_name = COALESCE(?, file_name),
-            file_path = COALESCE(?, file_path)
+    const findExistingSql = `
+        SELECT file_path
+        FROM notes
         WHERE id = ?
         AND (uploaded_by = ? OR ? = 'Admin')
     `;
 
     db.query(
-        sql,
-        [
-            title.trim(),
-            description ? description.trim() : null,
-            fileName,
-            filePath,
-            noteId,
-            req.user.id,
-            req.user.role
-        ],
-        (err, result) => {
-            if (err) {
-                console.error("UPDATE NOTE ERROR:", err.message);
+        findExistingSql,
+        [noteId, req.user.id, req.user.role],
+        (findErr, notes) => {
+            if (findErr) {
+                console.error("FIND NOTE FOR UPDATE ERROR:", findErr.message);
                 removeUploadedFile(req.file);
 
                 return res.status(500).json({
@@ -173,7 +161,7 @@ router.put("/:id", authMiddleware, uploadNoteFile, (req, res) => {
                 });
             }
 
-            if (result.affectedRows === 0) {
+            if (notes.length === 0) {
                 removeUploadedFile(req.file);
 
                 return res.status(404).json({
@@ -182,10 +170,59 @@ router.put("/:id", authMiddleware, uploadNoteFile, (req, res) => {
                 });
             }
 
-            return res.status(200).json({
-                success: true,
-                message: "Note updated successfully."
-            });
+            const previousFilePath = notes[0].file_path;
+            const sql = `
+                UPDATE notes
+                SET
+                    title = ?,
+                    description = ?,
+                    file_name = COALESCE(?, file_name),
+                    file_path = COALESCE(?, file_path)
+                WHERE id = ?
+                AND (uploaded_by = ? OR ? = 'Admin')
+            `;
+
+            db.query(
+                sql,
+                [
+                    title.trim(),
+                    description ? description.trim() : null,
+                    fileName,
+                    filePath,
+                    noteId,
+                    req.user.id,
+                    req.user.role
+                ],
+                (err, result) => {
+                    if (err) {
+                        console.error("UPDATE NOTE ERROR:", err.message);
+                        removeUploadedFile(req.file);
+
+                        return res.status(500).json({
+                            success: false,
+                            message: "Failed to update note.",
+                        });
+                    }
+
+                    if (result.affectedRows === 0) {
+                        removeUploadedFile(req.file);
+
+                        return res.status(404).json({
+                            success: false,
+                            message: "Note not found or you are not authorised."
+                        });
+                    }
+
+                    if (req.file && previousFilePath !== filePath) {
+                        removeStoredNoteFile(previousFilePath);
+                    }
+
+                    return res.status(200).json({
+                        success: true,
+                        message: "Note updated successfully."
+                    });
+                }
+            );
         }
     );
 });
