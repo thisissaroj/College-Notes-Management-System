@@ -5,6 +5,7 @@ const jwt = require("jsonwebtoken");
 const authMiddleware = require("../src/middleware/authMiddleware");
 const notFound = require("../src/middleware/notFound");
 const errorHandler = require("../src/middleware/errorHandler");
+const logger = require("../src/middleware/logger");
 
 process.env.JWT_SECRET = "middleware-test-secret";
 
@@ -133,4 +134,28 @@ test("auth middleware rejects an expired token", () => {
     assert.equal(res.statusCode, 401);
     assert.equal(res.body.message, "Invalid or expired token.");
     assert.equal(nextCalled, false);
+});
+
+
+test("logger middleware records the request method and URL", () => {
+    const req = { method: "GET", url: "/health" };
+    let nextCalled = false;
+    let loggedMessage = "";
+    const originalConsoleLog = console.log;
+
+    console.log = (message) => {
+        loggedMessage = message;
+    };
+
+    try {
+        logger(req, {}, () => {
+            nextCalled = true;
+        });
+    } finally {
+        console.log = originalConsoleLog;
+    }
+
+    assert.match(loggedMessage, /GET \/health$/);
+    assert.match(loggedMessage, /^\d{4}-\d{2}-\d{2}T/);
+    assert.equal(nextCalled, true);
 });
