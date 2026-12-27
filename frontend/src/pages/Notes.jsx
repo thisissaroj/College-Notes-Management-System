@@ -144,7 +144,15 @@ function Notes() {
 
             const blob = await response.blob();
             const pdfUrl = URL.createObjectURL(blob);
-            window.open(pdfUrl, "_blank");
+            const pdfWindow = window.open(pdfUrl, "_blank");
+
+            if (pdfWindow) {
+                // Release the temporary URL after the new tab has had time to load.
+                window.setTimeout(() => URL.revokeObjectURL(pdfUrl), 60000);
+            } else {
+                URL.revokeObjectURL(pdfUrl);
+                setMessage("Please allow pop-ups to open the PDF.");
+            }
         } catch (error) {
             setMessage("Could not open PDF.");
         }
