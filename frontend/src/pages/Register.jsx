@@ -112,9 +112,10 @@ function Register() {
                 </p>
 
                 <form onSubmit={handleRegister}>
-                    <label style={styles.label}>Full Name</label>
+                    <label htmlFor="register-name" style={styles.label}>Full Name</label>
 
                     <input
+                        id="register-name"
                         type="text"
                         name="name"
                         autoComplete="name"
@@ -125,9 +126,10 @@ function Register() {
                         style={styles.input}
                     />
 
-                    <label style={styles.label}>Email Address</label>
+                    <label htmlFor="register-email" style={styles.label}>Email Address</label>
 
                     <input
+                        id="register-email"
                         type="email"
                         name="email"
                         autoComplete="email"
@@ -138,9 +140,10 @@ function Register() {
                         style={styles.input}
                     />
 
-                    <label style={styles.label}>Password</label>
+                    <label htmlFor="register-password" style={styles.label}>Password</label>
 
                     <input
+                        id="register-password"
                         type="password"
                         name="password"
                         autoComplete="new-password"
@@ -152,11 +155,12 @@ function Register() {
                         style={styles.input}
                     />
 
-                    <label style={styles.label}>
+                    <label htmlFor="register-profile-picture" style={styles.label}>
                         Profile Picture (Required)
                     </label>
 
                     <input
+                        id="register-profile-picture"
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         onChange={handlePictureChange}
