@@ -43,7 +43,8 @@ function Notes() {
                 return;
             }
 
-            setNotes(data.notes || []);
+            setMessage("");
+            setNotes(Array.isArray(data.notes) ? data.notes : []);
         } catch (error) {
             setMessage("Cannot connect to the server.");
         }
