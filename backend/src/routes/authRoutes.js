@@ -1,4 +1,4 @@
-
+ 
 const express = require("express");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
@@ -7,6 +7,10 @@ const authMiddleware = require("../middleware/authMiddleware");
 const {
     uploadProfilePicture
 } = require("../middleware/uploadMiddleware");
+const {
+    validateRegistrationInput,
+    validateLoginInput
+} = require("../utils/authValidation");
 
 const router = express.Router();
 
@@ -17,8 +21,6 @@ router.post(
     uploadProfilePicture,
     async (req, res) => {
         try {
-            const { name, email, password } = req.body;
-
             // Profile picture is mandatory for normal users
             if (!req.file) {
                 return res.status(400).json({
@@ -27,20 +29,16 @@ router.post(
                 });
             }
 
-            // Validate required fields
-            if (!name || !email || !password) {
+            const validation = validateRegistrationInput(req.body || {});
+
+            if (!validation.valid) {
                 return res.status(400).json({
                     success: false,
-                    message: "Please provide name, email and password."
+                    message: validation.message
                 });
             }
 
-            if (password.length < 6) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Password must contain at least 6 characters."
-                });
-            }
+            const { name, email, password } = validation.value;
 
             // Check existing email
             const [existingUsers] = await db.promise().query(
@@ -97,14 +95,16 @@ router.post(
 
 router.post("/login", async (req, res) => {
     try {
-        const { email, password } = req.body;
+        const validation = validateLoginInput(req.body || {});
 
-        if (!email || !password) {
+        if (!validation.valid) {
             return res.status(400).json({
                 success: false,
-                message: "Please provide email and password."
+                message: validation.message
             });
         }
+
+        const { email, password } = validation.value;
 
         const [users] = await db.promise().query(
             "SELECT * FROM users WHERE email = ?",
