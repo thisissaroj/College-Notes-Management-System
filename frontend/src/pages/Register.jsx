@@ -163,6 +163,7 @@ function Register() {
                         id="register-profile-picture"
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
+                        aria-describedby="profile-picture-help"
                         onChange={handlePictureChange}
                         required
                         style={styles.input}
@@ -181,7 +182,7 @@ function Register() {
                         </div>
                     )}
 
-                    <p style={styles.help}>
+                    <p id="profile-picture-help" style={styles.help}>
                         JPG, PNG or WEBP. Maximum size: 2 MB.
                     </p>
 
