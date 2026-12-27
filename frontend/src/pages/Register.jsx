@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { apiUrl } from "../config/api";
 
 function Register() {
@@ -8,6 +8,18 @@ function Register() {
     const [password, setPassword] = useState("");
     const [profilePicture, setProfilePicture] = useState(null);
     const [preview, setPreview] = useState("");
+
+    useEffect(() => {
+        if (!profilePicture) {
+            setPreview("");
+            return;
+        }
+
+        const objectUrl = URL.createObjectURL(profilePicture);
+        setPreview(objectUrl);
+
+        return () => URL.revokeObjectURL(objectUrl);
+    }, [profilePicture]);
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
 
@@ -29,7 +41,6 @@ function Register() {
         }
 
         setProfilePicture(file);
-        setPreview(URL.createObjectURL(file));
         setMessage("");
     };
 
@@ -71,7 +82,6 @@ function Register() {
             setEmail("");
             setPassword("");
             setProfilePicture(null);
-            setPreview("");
 
             e.target.reset();
 
