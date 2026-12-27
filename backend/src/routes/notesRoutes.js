@@ -1,16 +1,30 @@
 
 const express = require("express");
+const fs = require("fs");
 const db = require("../config/db");
 const authMiddleware = require("../middleware/authMiddleware");
 const { uploadNoteFile } = require("../middleware/uploadMiddleware");
 
 const router = express.Router();
 
+// Remove an uploaded file when its database operation does not succeed.
+const removeUploadedFile = (file) => {
+    if (!file) return;
+
+    fs.unlink(file.path, (err) => {
+        if (err && err.code !== "ENOENT") {
+            console.error("UPLOADED FILE CLEANUP ERROR:", err.message);
+        }
+    });
+};
+
 // CREATE NOTE WITH PDF UPLOAD
 router.post("/", authMiddleware, uploadNoteFile, (req, res) => {
     const { title, description } = req.body;
 
     if (!title || !title.trim() || !req.file) {
+        removeUploadedFile(req.file);
+
         return res.status(400).json({
             success: false,
             message: "Title and PDF file are required."
@@ -38,6 +52,7 @@ router.post("/", authMiddleware, uploadNoteFile, (req, res) => {
         (err, result) => {
             if (err) {
                 console.error("CREATE NOTE ERROR:", err.message);
+                removeUploadedFile(req.file);
 
                 return res.status(500).json({
                     success: false,
@@ -91,6 +106,8 @@ router.put("/:id", authMiddleware, uploadNoteFile, (req, res) => {
     const noteId = req.params.id;
 
     if (!title || !title.trim()) {
+        removeUploadedFile(req.file);
+
         return res.status(400).json({
             success: false,
             message: "Note title is required."
@@ -127,6 +144,7 @@ router.put("/:id", authMiddleware, uploadNoteFile, (req, res) => {
         (err, result) => {
             if (err) {
                 console.error("UPDATE NOTE ERROR:", err.message);
+                removeUploadedFile(req.file);
 
                 return res.status(500).json({
                     success: false,
@@ -135,6 +153,8 @@ router.put("/:id", authMiddleware, uploadNoteFile, (req, res) => {
             }
 
             if (result.affectedRows === 0) {
+                removeUploadedFile(req.file);
+
                 return res.status(404).json({
                     success: false,
                     message: "Note not found or you are not authorised."
