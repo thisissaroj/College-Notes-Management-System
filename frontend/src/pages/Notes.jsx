@@ -94,6 +94,11 @@ function Notes() {
         e.preventDefault();
         setMessage("");
 
+        if (!title.trim()) {
+            setMessage("Please enter a note title.");
+            return;
+        }
+
         if (!editingId && !selectedFile) {
             setMessage("Please select a PDF file.");
             return;
