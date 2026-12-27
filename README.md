@@ -1,0 +1,166 @@
+# College Notes Management System
+
+A full-stack web application for managing college study notes. The project uses React and Vite for the frontend, Express for the backend API, and MySQL for data storage.
+
+## Main features
+
+- User registration with a required profile picture.
+- Login with bcrypt password verification and JWT authentication.
+- Authenticated user profile endpoint.
+- Notes create, list, update, and delete operations.
+- PDF uploads for notes.
+- Note ownership checks: users can manage their own notes, while administrators can manage notes across users.
+- Profile pictures are served from the public uploads directory. Note files are served through JWT-protected middleware.
+- Responsive homepage layout.
+
+## Technology
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, Vite |
+| Backend | Node.js, Express |
+| Database | MySQL using mysql2 |
+| Authentication | bcrypt, JSON Web Tokens |
+| File uploads | Multer |
+
+## Repository structure
+
+```text
+College-Notes-Management-System/
+├── backend/
+│   ├── server.js
+│   ├── src/
+│   │   ├── config/
+│   │   ├── middleware/
+│   │   └── routes/
+│   └── uploads/
+│       ├── profiles/
+│       └── notes/
+└── frontend/
+    └── src/
+        ├── pages/
+        ├── App.jsx
+        └── main.jsx
+```
+
+## Requirements
+
+Install the following before running the project:
+
+- Node.js and npm
+- MySQL Server
+- Git
+
+## Backend setup
+
+Open a terminal in the `backend` directory:
+
+```bash
+cd backend
+npm install
+```
+
+Create a local `.env` file in the backend directory. Do not commit this file or share its secret values.
+
+```env
+PORT=5000
+DB_HOST=localhost
+DB_USER=your_mysql_username
+DB_PASSWORD=your_mysql_password
+DB_NAME=college_notes_db
+DB_PORT=3306
+JWT_SECRET=replace_with_a_long_random_secret
+```
+
+Create the MySQL database named in `DB_NAME` and configure its tables according to the database schema used by this project. The application expects the `users` and `notes` tables and their fields referenced in the backend route queries.
+
+Start the backend development server:
+
+```bash
+npm run dev
+```
+
+The API listens on port 5000 by default. The root endpoint can be opened at:
+
+```text
+http://localhost:5000/
+```
+
+## Frontend setup
+
+Open a second terminal in the `frontend` directory:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite normally serves the frontend at:
+
+```text
+http://localhost:5173/
+```
+
+The current frontend pages call the backend at `http://localhost:5000`. If you change the backend host or port, update the frontend API URLs accordingly.
+
+## API routes
+
+All routes below are mounted under the prefixes shown.
+
+### Authentication — `/api/auth`
+
+| Method | Path | Purpose | Authentication |
+| --- | --- | --- | --- |
+| POST | `/register` | Register a user with multipart form data and a profile picture | No |
+| POST | `/login` | Verify credentials and return a JWT and user details | No |
+| GET | `/profile` | Retrieve the authenticated user's profile | Bearer token |
+
+Registration expects the fields `name`, `email`, `password`, and the `profile_picture` file field.
+
+### Notes — `/api/notes`
+
+| Method | Path | Purpose | Authentication |
+| --- | --- | --- | --- |
+| POST | `/` | Create a note and upload its PDF | Bearer token |
+| GET | `/` | List notes | Bearer token |
+| PUT | `/:id` | Update a note; a replacement PDF is optional | Bearer token |
+| DELETE | `/:id` | Delete a note | Bearer token |
+
+For protected routes, send the token in the request header:
+
+```http
+Authorization: Bearer YOUR_JWT_TOKEN
+```
+
+The create-note request uses multipart form data with `title`, optional `description`, and the `note_file` PDF field.
+
+## File access
+
+- Profile images are served under `/uploads/profiles/`.
+- Note documents are served under `/uploads/notes/` and the server applies JWT authentication to this path.
+
+Uploaded files are stored in the backend uploads directory. Keep user-uploaded files and environment secrets out of source control.
+
+## Testing and production build
+
+Build the frontend with:
+
+```bash
+cd frontend
+npm run build
+```
+
+The backend currently does not have an automated test suite configured; its `npm test` script is a placeholder. Use Postman to exercise the API routes with valid and invalid inputs, including authenticated requests.
+
+## Security and configuration notes
+
+- Use a unique, strong `JWT_SECRET` in each environment.
+- Keep `.env` files and real credentials private.
+- Use test accounts and non-sensitive sample documents when demonstrating the application.
+- The backend currently enables CORS with its default configuration. Restrict allowed origins before deploying publicly.
+- Confirm your MySQL schema and local environment values before starting the application.
+
+## Development workflow
+
+The frontend and backend run in separate terminal windows during local development. Make changes on a feature or improvement branch, test them, and commit each independently useful change.
