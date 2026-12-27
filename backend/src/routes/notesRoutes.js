@@ -1,6 +1,7 @@
 
 const express = require("express");
 const fs = require("fs");
+const path = require("path");
 const db = require("../config/db");
 const authMiddleware = require("../middleware/authMiddleware");
 const { uploadNoteFile } = require("../middleware/uploadMiddleware");
@@ -14,6 +15,26 @@ const removeUploadedFile = (file) => {
     fs.unlink(file.path, (err) => {
         if (err && err.code !== "ENOENT") {
             console.error("UPLOADED FILE CLEANUP ERROR:", err.message);
+        }
+    });
+};
+
+// Remove a stored note PDF only when its path belongs to the notes upload folder.
+const removeStoredNoteFile = (filePath) => {
+    const uploadPrefix = "/uploads/notes/";
+
+    if (typeof filePath !== "string" || !filePath.startsWith(uploadPrefix)) {
+        return;
+    }
+
+    const fileName = path.basename(filePath);
+    if (!fileName) return;
+
+    const storedFilePath = path.join(__dirname, "../../uploads/notes", fileName);
+
+    fs.unlink(storedFilePath, (err) => {
+        if (err && err.code !== "ENOENT") {
+            console.error("NOTE FILE CLEANUP ERROR:", err.message);
         }
     });
 };
@@ -173,18 +194,19 @@ router.put("/:id", authMiddleware, uploadNoteFile, (req, res) => {
 router.delete("/:id", authMiddleware, (req, res) => {
     const noteId = req.params.id;
 
-    const sql = `
-        DELETE FROM notes
+    const findNoteSql = `
+        SELECT file_path
+        FROM notes
         WHERE id = ?
         AND (uploaded_by = ? OR ? = 'Admin')
     `;
 
     db.query(
-        sql,
+        findNoteSql,
         [noteId, req.user.id, req.user.role],
-        (err, result) => {
-            if (err) {
-                console.error("DELETE NOTE ERROR:", err.message);
+        (findErr, notes) => {
+            if (findErr) {
+                console.error("FIND NOTE FOR DELETE ERROR:", findErr.message);
 
                 return res.status(500).json({
                     success: false,
@@ -192,17 +214,47 @@ router.delete("/:id", authMiddleware, (req, res) => {
                 });
             }
 
-            if (result.affectedRows === 0) {
+            if (notes.length === 0) {
                 return res.status(404).json({
                     success: false,
                     message: "Note not found or you are not authorised."
                 });
             }
 
-            return res.status(200).json({
-                success: true,
-                message: "Note deleted successfully."
-            });
+            const deleteSql = `
+                DELETE FROM notes
+                WHERE id = ?
+                AND (uploaded_by = ? OR ? = 'Admin')
+            `;
+
+            db.query(
+                deleteSql,
+                [noteId, req.user.id, req.user.role],
+                (deleteErr, result) => {
+                    if (deleteErr) {
+                        console.error("DELETE NOTE ERROR:", deleteErr.message);
+
+                        return res.status(500).json({
+                            success: false,
+                            message: "Failed to delete note.",
+                        });
+                    }
+
+                    if (result.affectedRows === 0) {
+                        return res.status(404).json({
+                            success: false,
+                            message: "Note not found or you are not authorised."
+                        });
+                    }
+
+                    removeStoredNoteFile(notes[0].file_path);
+
+                    return res.status(200).json({
+                        success: true,
+                        message: "Note deleted successfully."
+                    });
+                }
+            );
         }
     );
 });
