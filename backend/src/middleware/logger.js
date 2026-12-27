@@ -1,6 +1,6 @@
 const logger = (req, res, next) => {
     console.log(
-        `${new Date().toISOString()} - ${req.method} ${req.url}`
+        new Date().toISOString() + " - " + req.method + " " + (req.path || req.url)
     );
 
     next();

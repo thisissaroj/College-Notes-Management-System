@@ -160,8 +160,12 @@ test("auth middleware rejects an expired token", () => {
 });
 
 
-test("logger middleware records the request method and URL", () => {
-    const req = { method: "GET", url: "/health" };
+test("logger middleware records the request path without query parameters", () => {
+    const req = {
+        method: "GET",
+        path: "/health",
+        url: "/health?access_token=private-value"
+    };
     let nextCalled = false;
     let loggedMessage = "";
     const originalConsoleLog = console.log;
@@ -179,6 +183,7 @@ test("logger middleware records the request method and URL", () => {
     }
 
     assert.match(loggedMessage, /GET \/health$/);
+    assert.doesNotMatch(loggedMessage, /access_token|private-value/);
     assert.match(loggedMessage, /^\d{4}-\d{2}-\d{2}T/);
     assert.equal(nextCalled, true);
 });
