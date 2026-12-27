@@ -102,7 +102,15 @@ Vite normally serves the frontend at:
 http://localhost:5173/
 ```
 
-The current frontend pages call the backend at `http://localhost:5000`. If you change the backend host or port, update the frontend API URLs accordingly.
+The frontend reads its backend base URL from the `VITE_API_BASE_URL` environment variable. A local example is provided in `frontend/.env.example`.
+
+To configure a different API host for local development:
+
+1. Create a file named `.env` inside the `frontend` directory.
+2. Add `VITE_API_BASE_URL=http://localhost:5000`, replacing the URL if your backend uses another host or port.
+3. Restart the Vite development server after changing the environment file.
+
+Vite exposes variables prefixed with `VITE_` to browser code. Use this variable only for a public API URL; never put passwords, database credentials, or private API secrets in frontend environment variables.
 
 ## API routes
 
