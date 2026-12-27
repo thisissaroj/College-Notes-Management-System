@@ -63,11 +63,12 @@ function Login() {
                 </p>
 
                 <form onSubmit={handleLogin}>
-                    <label style={styles.label}>
+                    <label htmlFor="login-email" style={styles.label}>
                         Email Address
                     </label>
 
                     <input
+                        id="login-email"
                         type="email"
                         name="email"
                         autoComplete="email"
@@ -78,11 +79,12 @@ function Login() {
                         style={styles.input}
                     />
 
-                    <label style={styles.label}>
+                    <label htmlFor="login-password" style={styles.label}>
                         Password
                     </label>
 
                     <input
+                        id="login-password"
                         type="password"
                         name="password"
                         autoComplete="current-password"
@@ -94,7 +96,7 @@ function Login() {
                     />
 
                     {message && (
-                        <p style={styles.error}>{message}</p>
+                        <p role="alert" aria-live="polite" style={styles.error}>{message}</p>
                     )}
 
                     <button
