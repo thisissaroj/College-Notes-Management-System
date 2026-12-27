@@ -1,6 +1,6 @@
 
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { apiUrl } from "../config/api";
 
 function Notes() {
@@ -14,6 +14,8 @@ function Notes() {
     const [editingId, setEditingId] = useState(null);
     const [message, setMessage] = useState("");
     const [loading, setLoading] = useState(false);
+    const [deletingIds, setDeletingIds] = useState([]);
+    const deletingIdsRef = useRef(new Set());
 
     const headers = {
         Authorization: `Bearer ${token}`
@@ -169,9 +171,16 @@ function Notes() {
 
     // DELETE NOTE
     const handleDelete = async (id) => {
+        if (deletingIdsRef.current.has(id)) {
+            return;
+        }
+
         if (!window.confirm("Are you sure you want to delete this note?")) {
             return;
         }
+
+        deletingIdsRef.current.add(id);
+        setDeletingIds((current) => [...current, id]);
 
         try {
             const response = await fetch(
@@ -192,6 +201,9 @@ function Notes() {
             }
         } catch (error) {
             setMessage("Cannot connect to the server.");
+        } finally {
+            deletingIdsRef.current.delete(id);
+            setDeletingIds((current) => current.filter((deletingId) => deletingId !== id));
         }
     };
 
@@ -358,8 +370,9 @@ function Notes() {
                                         <button
                                             style={styles.deleteButton}
                                             onClick={() => handleDelete(note.id)}
+                                            disabled={deletingIds.includes(note.id)}
                                         >
-                                            Delete
+                                            {deletingIds.includes(note.id) ? "Deleting..." : "Delete"}
                                         </button>
                                     </div>
                                 )}
