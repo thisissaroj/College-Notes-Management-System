@@ -1,0 +1,103 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const jwt = require("jsonwebtoken");
+
+const authMiddleware = require("../src/middleware/authMiddleware");
+const notFound = require("../src/middleware/notFound");
+const errorHandler = require("../src/middleware/errorHandler");
+
+process.env.JWT_SECRET = "middleware-test-secret";
+
+function createResponse() {
+    return {
+        statusCode: 200,
+        body: null,
+        status(code) {
+            this.statusCode = code;
+            return this;
+        },
+        json(payload) {
+            this.body = payload;
+            return this;
+        }
+    };
+}
+
+test("auth middleware rejects a request without a bearer token", () => {
+    const req = { headers: {} };
+    const res = createResponse();
+    let nextCalled = false;
+
+    authMiddleware(req, res, () => {
+        nextCalled = true;
+    });
+
+    assert.equal(res.statusCode, 401);
+    assert.equal(res.body.success, false);
+    assert.equal(nextCalled, false);
+});
+
+test("auth middleware rejects an invalid token", () => {
+    const req = { headers: { authorization: "Bearer invalid-token" } };
+    const res = createResponse();
+    let nextCalled = false;
+
+    authMiddleware(req, res, () => {
+        nextCalled = true;
+    });
+
+    assert.equal(res.statusCode, 401);
+    assert.equal(res.body.message, "Invalid or expired token.");
+    assert.equal(nextCalled, false);
+});
+
+test("auth middleware attaches a valid token payload and continues", () => {
+    const payload = { id: 7, role: "Normal User" };
+    const token = jwt.sign(payload, process.env.JWT_SECRET);
+    const req = { headers: { authorization: `Bearer ${token}` } };
+    const res = createResponse();
+    let nextCalled = false;
+
+    authMiddleware(req, res, () => {
+        nextCalled = true;
+    });
+
+    assert.equal(nextCalled, true);
+    assert.equal(req.user.id, payload.id);
+    assert.equal(req.user.role, payload.role);
+});
+
+test("not-found middleware returns the standard 404 response", () => {
+    const res = createResponse();
+
+    notFound({}, res, () => {});
+
+    assert.equal(res.statusCode, 404);
+    assert.deepEqual(res.body, {
+        success: false,
+        message: "Route not found"
+    });
+});
+
+test("error handler returns the supplied status and message", () => {
+    const res = createResponse();
+    const originalConsoleError = console.error;
+    console.error = () => {};
+
+    try {
+        errorHandler(
+            { statusCode: 400, message: "Invalid request" },
+            {},
+            res,
+            () => {}
+        );
+    } finally {
+        console.error = originalConsoleError;
+    }
+
+    assert.equal(res.statusCode, 400);
+    assert.deepEqual(res.body, {
+        success: false,
+        message: "Invalid request"
+    });
+});

@@ -151,7 +151,7 @@ cd frontend
 npm run build
 ```
 
-The backend currently does not have an automated test suite configured; its `npm test` script is a placeholder. Use Postman to exercise the API routes with valid and invalid inputs, including authenticated requests.
+Run the backend middleware tests from the `backend` directory with:\n\n```bash\nnpm test\n```\n\nThe tests use Node.js's built-in test runner and cover missing, invalid, and valid JWT bearer tokens, the standard 404 response, and error-handler responses. They do not require a live MySQL connection. Use Postman separately to exercise the API routes and database integration.
 
 ## Security and configuration notes
 
