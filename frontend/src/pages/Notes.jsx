@@ -71,6 +71,13 @@ function Notes() {
             return;
         }
 
+        if (file.size === 0) {
+            setMessage("The selected PDF file is empty. Please choose another file.");
+            e.target.value = "";
+            setSelectedFile(null);
+            return;
+        }
+
         if (file.size > 10 * 1024 * 1024) {
             setMessage("PDF file must be smaller than 10 MB.");
             e.target.value = "";
