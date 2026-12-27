@@ -42,7 +42,6 @@ router.post("/", authMiddleware, uploadNoteFile, (req, res) => {
                 return res.status(500).json({
                     success: false,
                     message: "Failed to create note.",
-                    error: err.message
                 });
             }
 
@@ -76,7 +75,6 @@ router.get("/", authMiddleware, (req, res) => {
             return res.status(500).json({
                 success: false,
                 message: "Failed to retrieve notes.",
-                error: err.message
             });
         }
 
@@ -133,7 +131,6 @@ router.put("/:id", authMiddleware, uploadNoteFile, (req, res) => {
                 return res.status(500).json({
                     success: false,
                     message: "Failed to update note.",
-                    error: err.message
                 });
             }
 
@@ -172,7 +169,6 @@ router.delete("/:id", authMiddleware, (req, res) => {
                 return res.status(500).json({
                     success: false,
                     message: "Failed to delete note.",
-                    error: err.message
                 });
             }
 
