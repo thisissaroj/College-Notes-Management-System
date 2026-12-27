@@ -116,6 +116,8 @@ function Register() {
 
                     <input
                         type="text"
+                        name="name"
+                        autoComplete="name"
                         placeholder="Enter your full name"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
@@ -127,6 +129,8 @@ function Register() {
 
                     <input
                         type="email"
+                        name="email"
+                        autoComplete="email"
                         placeholder="Enter your email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
@@ -138,6 +142,8 @@ function Register() {
 
                     <input
                         type="password"
+                        name="password"
+                        autoComplete="new-password"
                         placeholder="Create a password"
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
