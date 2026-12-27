@@ -1,6 +1,11 @@
-
 const multer = require("multer");
 const path = require("path");
+
+const createUploadError = (message) => {
+    const error = new Error(message);
+    error.statusCode = 400;
+    return error;
+};
 
 // Store files in separate folders
 const storage = multer.diskStorage({
@@ -10,7 +15,7 @@ const storage = multer.diskStorage({
         } else if (file.fieldname === "note_file") {
             cb(null, path.join(__dirname, "../../uploads/notes"));
         } else {
-            cb(new Error("Invalid upload field."));
+            cb(createUploadError("Invalid upload field."));
         }
     },
 
@@ -44,7 +49,7 @@ const fileFilter = (req, file, cb) => {
         return cb(null, true);
     }
 
-    cb(new Error("Invalid file type. Please upload an allowed file."));
+    cb(createUploadError("Invalid file type. Please upload an allowed file."));
 };
 
 // Profile picture upload: maximum 2 MB
@@ -63,5 +68,6 @@ const uploadNoteFile = multer({
 
 module.exports = {
     uploadProfilePicture,
-    uploadNoteFile
+    uploadNoteFile,
+    fileFilter
 };

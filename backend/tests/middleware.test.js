@@ -6,6 +6,7 @@ const authMiddleware = require("../src/middleware/authMiddleware");
 const notFound = require("../src/middleware/notFound");
 const errorHandler = require("../src/middleware/errorHandler");
 const logger = require("../src/middleware/logger");
+const { fileFilter } = require("../src/middleware/uploadMiddleware");
 
 process.env.JWT_SECRET = "middleware-test-secret";
 
@@ -159,7 +160,6 @@ test("auth middleware rejects an expired token", () => {
     assert.equal(nextCalled, false);
 });
 
-
 test("logger middleware records the request path without query parameters", () => {
     const req = {
         method: "GET",
@@ -186,4 +186,49 @@ test("logger middleware records the request path without query parameters", () =
     assert.doesNotMatch(loggedMessage, /access_token|private-value/);
     assert.match(loggedMessage, /^\d{4}-\d{2}-\d{2}T/);
     assert.equal(nextCalled, true);
+});
+
+test("upload file size errors return HTTP 413", () => {
+    const res = createResponse();
+    const originalConsoleError = console.error;
+    console.error = () => {};
+
+    try {
+        errorHandler(
+            {
+                name: "MulterError",
+                code: "LIMIT_FILE_SIZE",
+                message: "File too large"
+            },
+            {},
+            res,
+            () => {}
+        );
+    } finally {
+        console.error = originalConsoleError;
+    }
+
+    assert.equal(res.statusCode, 413);
+    assert.deepEqual(res.body, {
+        success: false,
+        message: "File too large"
+    });
+});
+
+test("upload file type validation errors return HTTP 400", () => {
+    let receivedError;
+
+    fileFilter(
+        {},
+        { fieldname: "note_file", mimetype: "text/plain" },
+        (error) => {
+            receivedError = error;
+        }
+    );
+
+    assert.equal(receivedError.statusCode, 400);
+    assert.equal(
+        receivedError.message,
+        "Invalid file type. Please upload an allowed file."
+    );
 });

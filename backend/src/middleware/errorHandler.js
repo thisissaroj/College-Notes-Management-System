@@ -1,7 +1,10 @@
 const errorHandler = (err, req, res, next) => {
     console.error(err.stack);
 
-    const statusCode = err.statusCode || 500;
+    const uploadStatusCode = err.name === "MulterError"
+        ? (err.code === "LIMIT_FILE_SIZE" ? 413 : 400)
+        : null;
+    const statusCode = err.statusCode || uploadStatusCode || 500;
     const message = statusCode >= 500
         ? "Internal Server Error"
         : err.message || "Request failed";
