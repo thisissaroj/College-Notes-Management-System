@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { apiUrl } from "../config/api";
 
 function Login() {
     const [email, setEmail] = useState("");
@@ -15,7 +16,7 @@ function Login() {
 
         try {
             const response = await fetch(
-                "http://localhost:5000/api/auth/login",
+                apiUrl("/api/auth/login"),
                 {
                     method: "POST",
                     headers: {

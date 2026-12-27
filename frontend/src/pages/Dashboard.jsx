@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import { apiUrl } from "../config/api";
 
 function Dashboard() {
     const [user, setUser] = useState(null);
@@ -17,7 +18,7 @@ function Dashboard() {
 
             try {
                 const response = await fetch(
-                    "http://localhost:5000/api/auth/profile",
+                    apiUrl("/api/auth/profile"),
                     {
                         method: "GET",
                         headers: {
@@ -90,7 +91,7 @@ function Dashboard() {
                 <div style={styles.profileContainer}>
                     {user.profile_picture ? (
                         <img
-                            src={`http://localhost:5000${user.profile_picture}`}
+                            src={apiUrl(user.profile_picture)}
                             alt="User Profile"
                             style={styles.profilePicture}
                         />

@@ -1,6 +1,7 @@
 
 
 import { useEffect, useState } from "react";
+import { apiUrl } from "../config/api";
 
 function Notes() {
     const token = localStorage.getItem("token");
@@ -31,7 +32,7 @@ function Notes() {
     const fetchNotes = async () => {
         try {
             const response = await fetch(
-                "http://localhost:5000/api/notes",
+                apiUrl("/api/notes"),
                 { headers }
             );
 
@@ -101,7 +102,7 @@ function Notes() {
 
         try {
             const url = editingId
-                ? `http://localhost:5000/api/notes/${editingId}`
+                ? apiUrl(`/api/notes/${editingId}`)
                 : "http://localhost:5000/api/notes";
 
             const response = await fetch(url, {
@@ -132,7 +133,7 @@ function Notes() {
     const handleOpenPDF = async (filePath) => {
         try {
             const response = await fetch(
-                `http://localhost:5000${filePath}`,
+                apiUrl(filePath),
                 { headers }
             );
 
@@ -165,7 +166,7 @@ function Notes() {
 
         try {
             const response = await fetch(
-                `http://localhost:5000/api/notes/${id}`,
+                apiUrl(`/api/notes/${id}`),
                 {
                     method: "DELETE",
                     headers

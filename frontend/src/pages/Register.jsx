@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { apiUrl } from "../config/api";
 
 function Register() {
     const [name, setName] = useState("");
@@ -52,7 +53,7 @@ function Register() {
             formData.append("profile_picture", profilePicture);
 
             const response = await fetch(
-                "http://localhost:5000/api/auth/register",
+                apiUrl("/api/auth/register"),
                 {
                     method: "POST",
                     body: formData
