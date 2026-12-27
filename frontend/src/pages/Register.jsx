@@ -21,6 +21,7 @@ function Register() {
         return () => URL.revokeObjectURL(objectUrl);
     }, [profilePicture]);
     const [message, setMessage] = useState("");
+    const [messageType, setMessageType] = useState("");
     const [loading, setLoading] = useState(false);
 
     const handlePictureChange = (e) => {
@@ -30,26 +31,31 @@ function Register() {
 
         if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
             setMessage("Please select a JPG, PNG or WEBP image.");
+            setMessageType("error");
             e.target.value = "";
             return;
         }
 
         if (file.size > 2 * 1024 * 1024) {
             setMessage("Profile picture must be smaller than 2 MB.");
+            setMessageType("error");
             e.target.value = "";
             return;
         }
 
         setProfilePicture(file);
         setMessage("");
+        setMessageType("");
     };
 
     const handleRegister = async (e) => {
         e.preventDefault();
         setMessage("");
+        setMessageType("");
 
         if (!profilePicture) {
             setMessage("Please select a profile picture.");
+            setMessageType("error");
             return;
         }
 
@@ -78,6 +84,7 @@ function Register() {
             }
 
             setMessage("Account created successfully! You can now log in.");
+            setMessageType("success");
             setName("");
             setEmail("");
             setPassword("");
@@ -87,6 +94,7 @@ function Register() {
 
         } catch (error) {
             setMessage(error.message);
+            setMessageType("error");
         } finally {
             setLoading(false);
         }
@@ -180,7 +188,15 @@ function Register() {
                 </form>
 
                 {message && (
-                    <p style={styles.message}>{message}</p>
+                    <p
+                        role={messageType === "error" ? "alert" : "status"}
+                        style={{
+                            ...styles.message,
+                            color: messageType === "error" ? "#dc2626" : "#166534"
+                        }}
+                    >
+                        {message}
+                    </p>
                 )}
 
                 <p style={styles.footer}>
