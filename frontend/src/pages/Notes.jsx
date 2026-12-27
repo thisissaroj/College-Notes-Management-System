@@ -103,7 +103,7 @@ function Notes() {
         try {
             const url = editingId
                 ? apiUrl(`/api/notes/${editingId}`)
-                : "http://localhost:5000/api/notes";
+                : apiUrl("/api/notes");
 
             const response = await fetch(url, {
                 method: editingId ? "PUT" : "POST",
