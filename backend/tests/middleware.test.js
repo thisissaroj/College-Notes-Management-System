@@ -80,7 +80,7 @@ test("not-found middleware returns the standard 404 response", () => {
     });
 });
 
-test("error handler returns the supplied status and message", () => {
+test("error handler preserves safe client error messages", () => {
     const res = createResponse();
     const originalConsoleError = console.error;
     console.error = () => {};
@@ -100,6 +100,29 @@ test("error handler returns the supplied status and message", () => {
     assert.deepEqual(res.body, {
         success: false,
         message: "Invalid request"
+    });
+});
+
+test("error handler hides internal server error details", () => {
+    const res = createResponse();
+    const originalConsoleError = console.error;
+    console.error = () => {};
+
+    try {
+        errorHandler(
+            { statusCode: 500, message: "Database password is invalid" },
+            {},
+            res,
+            () => {}
+        );
+    } finally {
+        console.error = originalConsoleError;
+    }
+
+    assert.equal(res.statusCode, 500);
+    assert.deepEqual(res.body, {
+        success: false,
+        message: "Internal Server Error"
     });
 });
 
