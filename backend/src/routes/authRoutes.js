@@ -1,5 +1,6 @@
  
 const express = require("express");
+const fs = require("fs");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const db = require("../config/db");
@@ -13,6 +14,17 @@ const {
 } = require("../utils/authValidation");
 
 const router = express.Router();
+
+// Remove a newly uploaded profile picture when registration does not complete.
+const removeUploadedProfilePicture = (file) => {
+    if (!file) return;
+
+    fs.unlink(file.path, (error) => {
+        if (error && error.code !== "ENOENT") {
+            console.error("PROFILE PICTURE CLEANUP ERROR:", error.message);
+        }
+    });
+};
 
 // ================= REGISTER =================
 
@@ -32,6 +44,8 @@ router.post(
             const validation = validateRegistrationInput(req.body || {});
 
             if (!validation.valid) {
+                removeUploadedProfilePicture(req.file);
+
                 return res.status(400).json({
                     success: false,
                     message: validation.message
@@ -47,6 +61,8 @@ router.post(
             );
 
             if (existingUsers.length > 0) {
+                removeUploadedProfilePicture(req.file);
+
                 return res.status(409).json({
                     success: false,
                     message: "Email is already registered."
@@ -81,6 +97,7 @@ router.post(
             });
 
         } catch (error) {
+            removeUploadedProfilePicture(req.file);
             console.error("REGISTRATION ERROR:", error);
 
             return res.status(500).json({
