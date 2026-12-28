@@ -447,3 +447,28 @@ test("upload file filter rejects extensions that do not match the declared MIME 
         );
     }
 });
+
+test("auth middleware rejects signed tokens with invalid user claims", () => {
+    const invalidPayloads = [
+        { role: "Normal User" },
+        { id: 0, role: "Normal User" },
+        { id: -3, role: "Normal User" },
+        { id: "7", role: "Normal User" },
+        { id: 7, role: "Unknown Role" }
+    ];
+
+    for (const payload of invalidPayloads) {
+        const token = jwt.sign(payload, process.env.JWT_SECRET);
+        const req = { headers: { authorization: `Bearer ${token}` } };
+        const res = createResponse();
+        let nextCalled = false;
+
+        authMiddleware(req, res, () => {
+            nextCalled = true;
+        });
+
+        assert.equal(res.statusCode, 401);
+        assert.equal(res.body.message, "Invalid or expired token.");
+        assert.equal(nextCalled, false);
+    }
+});
