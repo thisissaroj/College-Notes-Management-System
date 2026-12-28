@@ -17,6 +17,18 @@ const authMiddleware = (req, res, next) => {
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const validUserPayload = decoded
+            && typeof decoded === "object"
+            && Number.isSafeInteger(decoded.id)
+            && decoded.id > 0
+            && ["Admin", "Normal User"].includes(decoded.role);
+
+        if (!validUserPayload) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid or expired token."
+            });
+        }
 
         req.user = decoded;
 
