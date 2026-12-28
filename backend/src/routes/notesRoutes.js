@@ -6,6 +6,7 @@ const db = require("../config/db");
 const authMiddleware = require("../middleware/authMiddleware");
 const { uploadNoteFile } = require("../middleware/uploadMiddleware");
 const validateNoteInput = require("../utils/noteValidation");
+const validateNoteId = require("../utils/noteIdValidation");
 
 const router = express.Router();
 
@@ -128,7 +129,16 @@ router.get("/", authMiddleware, (req, res) => {
 // UPDATE NOTE
 router.put("/:id", authMiddleware, uploadNoteFile, (req, res) => {
     const validation = validateNoteInput(req.body || {});
-    const noteId = req.params.id;
+    const noteId = validateNoteId(req.params.id);
+
+    if (noteId === null) {
+        removeUploadedFile(req.file);
+
+        return res.status(400).json({
+            success: false,
+            message: "Invalid note ID."
+        });
+    }
 
     if (!validation.valid) {
         removeUploadedFile(req.file);
@@ -234,7 +244,14 @@ router.put("/:id", authMiddleware, uploadNoteFile, (req, res) => {
 
 // DELETE NOTE
 router.delete("/:id", authMiddleware, (req, res) => {
-    const noteId = req.params.id;
+    const noteId = validateNoteId(req.params.id);
+
+    if (noteId === null) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid note ID."
+        });
+    }
 
     const findNoteSql = `
         SELECT file_path
