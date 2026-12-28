@@ -388,10 +388,11 @@ test("auth middleware rejects empty or malformed bearer credentials", () => {
 
 test("upload file filter accepts supported profile images and note PDFs", () => {
     for (const file of [
-        { fieldname: "profile_picture", mimetype: "image/jpeg" },
-        { fieldname: "profile_picture", mimetype: "image/png" },
-        { fieldname: "profile_picture", mimetype: "image/webp" },
-        { fieldname: "note_file", mimetype: "application/pdf" }
+        { fieldname: "profile_picture", originalname: "photo.jpg", mimetype: "image/jpeg" },
+        { fieldname: "profile_picture", originalname: "photo.jpeg", mimetype: "image/jpeg" },
+        { fieldname: "profile_picture", originalname: "photo.png", mimetype: "image/png" },
+        { fieldname: "profile_picture", originalname: "photo.webp", mimetype: "image/webp" },
+        { fieldname: "note_file", originalname: "notes.pdf", mimetype: "application/pdf" }
     ]) {
         let receivedError;
         let accepted = false;
@@ -410,6 +411,28 @@ test("upload file filter rejects mismatched file types for each upload field", (
     for (const file of [
         { fieldname: "profile_picture", mimetype: "application/pdf" },
         { fieldname: "note_file", mimetype: "image/png" }
+    ]) {
+        let receivedError;
+
+        fileFilter({}, file, (error) => {
+            receivedError = error;
+        });
+
+        assert.equal(receivedError.statusCode, 400);
+        assert.equal(
+            receivedError.message,
+            "Invalid file type. Please upload an allowed file."
+        );
+    }
+});
+
+test("upload file filter rejects extensions that do not match the declared MIME type", () => {
+    for (const file of [
+        { fieldname: "profile_picture", originalname: "photo.html", mimetype: "image/png" },
+        { fieldname: "profile_picture", originalname: "photo.png", mimetype: "image/jpeg" },
+        { fieldname: "note_file", originalname: "notes.exe", mimetype: "application/pdf" },
+        { fieldname: "note_file", originalname: "notes.pdf", mimetype: "text/plain" },
+        { fieldname: "profile_picture", originalname: "photo", mimetype: "image/png" }
     ]) {
         let receivedError;
 
