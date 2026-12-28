@@ -266,3 +266,28 @@ test("error handler returns HTTP 400 for other Multer errors", () => {
     assert.equal(res.statusCode, 400);
     assert.equal(res.body.message, "Unexpected upload field");
 });
+
+test("logger middleware falls back to request URL when path is unavailable", () => {
+    const req = {
+        method: "POST",
+        url: "/api/notes"
+    };
+    let loggedMessage = "";
+    let nextCalled = false;
+    const originalConsoleLog = console.log;
+
+    console.log = (message) => {
+        loggedMessage = message;
+    };
+
+    try {
+        logger(req, {}, () => {
+            nextCalled = true;
+        });
+    } finally {
+        console.log = originalConsoleLog;
+    }
+
+    assert.match(loggedMessage, /POST \/api\/notes$/);
+    assert.equal(nextCalled, true);
+});
