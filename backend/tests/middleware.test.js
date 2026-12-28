@@ -385,3 +385,42 @@ test("auth middleware rejects empty or malformed bearer credentials", () => {
         assert.equal(nextCalled, false);
     }
 });
+
+test("upload file filter accepts supported profile images and note PDFs", () => {
+    for (const file of [
+        { fieldname: "profile_picture", mimetype: "image/jpeg" },
+        { fieldname: "profile_picture", mimetype: "image/png" },
+        { fieldname: "profile_picture", mimetype: "image/webp" },
+        { fieldname: "note_file", mimetype: "application/pdf" }
+    ]) {
+        let receivedError;
+        let accepted = false;
+
+        fileFilter({}, file, (error, isAccepted) => {
+            receivedError = error;
+            accepted = isAccepted === true;
+        });
+
+        assert.equal(receivedError, null);
+        assert.equal(accepted, true);
+    }
+});
+
+test("upload file filter rejects mismatched file types for each upload field", () => {
+    for (const file of [
+        { fieldname: "profile_picture", mimetype: "application/pdf" },
+        { fieldname: "note_file", mimetype: "image/png" }
+    ]) {
+        let receivedError;
+
+        fileFilter({}, file, (error) => {
+            receivedError = error;
+        });
+
+        assert.equal(receivedError.statusCode, 400);
+        assert.equal(
+            receivedError.message,
+            "Invalid file type. Please upload an allowed file."
+        );
+    }
+});
