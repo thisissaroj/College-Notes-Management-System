@@ -291,3 +291,19 @@ test("logger middleware falls back to request URL when path is unavailable", () 
     assert.match(loggedMessage, /POST \/api\/notes$/);
     assert.equal(nextCalled, true);
 });
+
+test("upload file filter rejects unsupported upload fields", () => {
+    let receivedError;
+
+    fileFilter(
+        {},
+        { fieldname: "unknown_file", mimetype: "application/pdf" },
+        (error) => {
+            receivedError = error;
+        }
+    );
+
+    assert.ok(receivedError);
+    assert.equal(receivedError.statusCode, 400);
+    assert.equal(receivedError.message, "Invalid file type. Please upload an allowed file.");
+});
