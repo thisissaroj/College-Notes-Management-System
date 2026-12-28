@@ -472,3 +472,23 @@ test("auth middleware rejects signed tokens with invalid user claims", () => {
         assert.equal(nextCalled, false);
     }
 });
+
+
+test("auth middleware rejects tokens before their not-before time", () => {
+    const token = jwt.sign(
+        { id: 10, role: "Normal User" },
+        process.env.JWT_SECRET,
+        { notBefore: "1h" }
+    );
+    const req = { headers: { authorization: `Bearer ${token}` } };
+    const res = createResponse();
+    let nextCalled = false;
+
+    authMiddleware(req, res, () => {
+        nextCalled = true;
+    });
+
+    assert.equal(res.statusCode, 401);
+    assert.equal(res.body.message, "Invalid or expired token.");
+    assert.equal(nextCalled, false);
+});
