@@ -80,3 +80,19 @@ test("login validation rejects missing, non-string, and malformed credentials", 
         assert.equal(validateLoginInput(input).valid, false);
     }
 });
+
+test("registration and login reject whitespace-only passwords", () => {
+    const registration = validateRegistrationInput({
+        name: "Saroj",
+        email: "saroj@example.com",
+        password: "      "
+    });
+
+    const login = validateLoginInput({
+        email: "saroj@example.com",
+        password: "      "
+    });
+
+    assert.equal(registration.valid, false);
+    assert.equal(login.valid, false);
+});

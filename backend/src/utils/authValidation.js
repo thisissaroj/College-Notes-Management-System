@@ -9,7 +9,7 @@ const validateRegistrationInput = (input = {}) => {
         typeof password !== "string" ||
         !name.trim() ||
         !email.trim() ||
-        !password
+        !password.trim()
     ) {
         return {
             valid: false,
@@ -51,7 +51,7 @@ const validateLoginInput = (input = {}) => {
         typeof email !== "string" ||
         typeof password !== "string" ||
         !email.trim() ||
-        !password
+        !password.trim()
     ) {
         return {
             valid: false,
