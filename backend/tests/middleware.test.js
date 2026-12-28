@@ -232,3 +232,37 @@ test("upload file type validation errors return HTTP 400", () => {
         "Invalid file type. Please upload an allowed file."
     );
 });
+
+test("error handler defaults unexpected errors to a safe 500 response", () => {
+    const res = createResponse();
+    const originalConsoleError = console.error;
+    console.error = () => {};
+
+    try {
+        errorHandler(new Error("Sensitive database details"), {}, res, () => {});
+    } finally {
+        console.error = originalConsoleError;
+    }
+
+    assert.equal(res.statusCode, 500);
+    assert.equal(res.body.message, "Internal Server Error");
+});
+
+test("error handler returns HTTP 400 for other Multer errors", () => {
+    const res = createResponse();
+    const originalConsoleError = console.error;
+    console.error = () => {};
+
+    try {
+        errorHandler({
+            name: "MulterError",
+            code: "LIMIT_UNEXPECTED_FILE",
+            message: "Unexpected upload field"
+        }, {}, res, () => {});
+    } finally {
+        console.error = originalConsoleError;
+    }
+
+    assert.equal(res.statusCode, 400);
+    assert.equal(res.body.message, "Unexpected upload field");
+});
