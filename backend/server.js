@@ -1,4 +1,3 @@
-
 const express = require("express");
 const path = require("path");
 const db = require("./src/config/db");
@@ -34,6 +33,9 @@ app.use(
         path.join(__dirname, "uploads", "notes")
     )
 );
+
+// Health check
+app.use("/api/health", require("./src/routes/healthRoutes"));
 
 // API routes
 app.use("/api/auth", require("./src/routes/authRoutes"));

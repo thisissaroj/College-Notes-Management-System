@@ -1,0 +1,60 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+const createHealthCheckHandler = require("../src/utils/healthCheck");
+
+function createResponse() {
+    return {
+        statusCode: 200,
+        body: null,
+        status(code) {
+            this.statusCode = code;
+            return this;
+        },
+        json(payload) {
+            this.body = payload;
+            return this;
+        }
+    };
+}
+
+test("health check reports a healthy database connection", () => {
+    const db = {
+        query(sql, callback) {
+            assert.equal(sql, "SELECT 1");
+            callback(null, [{ 1: 1 }]);
+        }
+    };
+    const req = {};
+    const res = createResponse();
+
+    createHealthCheckHandler(db)(req, res);
+
+    assert.equal(res.statusCode, 200);
+    assert.deepEqual(res.body, {
+        success: true,
+        status: "healthy",
+        message: "API and database are operational."
+    });
+});
+
+test("health check reports an unavailable database connection", () => {
+    const db = {
+        query(sql, callback) {
+            assert.equal(sql, "SELECT 1");
+            callback(new Error("Private database connection details"));
+        }
+    };
+    const req = {};
+    const res = createResponse();
+
+    createHealthCheckHandler(db)(req, res);
+
+    assert.equal(res.statusCode, 503);
+    assert.deepEqual(res.body, {
+        success: false,
+        status: "unhealthy",
+        message: "Database connection unavailable."
+    });
+    assert.doesNotMatch(JSON.stringify(res.body), /Private database connection details/);
+});
