@@ -354,3 +354,34 @@ test("error handler accepts valid 4xx and 5xx custom status codes", () => {
         );
     }
 });
+
+test("auth middleware accepts case-insensitive Bearer schemes", () => {
+    const payload = { id: 9, role: "Normal User" };
+    const token = jwt.sign(payload, process.env.JWT_SECRET);
+    const req = { headers: { authorization: `bearer ${token}` } };
+    const res = createResponse();
+    let nextCalled = false;
+
+    authMiddleware(req, res, () => {
+        nextCalled = true;
+    });
+
+    assert.equal(nextCalled, true);
+    assert.equal(req.user.id, payload.id);
+});
+
+test("auth middleware rejects empty or malformed bearer credentials", () => {
+    for (const authorization of ["Bearer ", "Bearer", "Bearer token extra", 123]) {
+        const req = { headers: { authorization } };
+        const res = createResponse();
+        let nextCalled = false;
+
+        authMiddleware(req, res, () => {
+            nextCalled = true;
+        });
+
+        assert.equal(res.statusCode, 401);
+        assert.equal(res.body.message, "Access denied. No token provided.");
+        assert.equal(nextCalled, false);
+    }
+});
