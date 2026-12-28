@@ -2,15 +2,18 @@ const jwt = require("jsonwebtoken");
 
 const authMiddleware = (req, res, next) => {
     const authHeader = req.headers.authorization;
+    const bearerMatch = typeof authHeader === "string"
+        ? authHeader.match(/^Bearer\s+(\S+)$/i)
+        : null;
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!bearerMatch) {
         return res.status(401).json({
             success: false,
             message: "Access denied. No token provided."
         });
     }
 
-    const token = authHeader.split(" ")[1];
+    const token = bearerMatch[1];
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
