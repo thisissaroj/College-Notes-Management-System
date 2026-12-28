@@ -32,19 +32,25 @@ const storage = multer.diskStorage({
 
 // Check allowed file types
 const fileFilter = (req, file, cb) => {
-    const allowedImages = ["image/jpeg", "image/png", "image/webp"];
-    const allowedDocuments = ["application/pdf"];
+    const extension = path.extname(file.originalname || "").toLowerCase();
+    const allowedImageTypes = {
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".png": "image/png",
+        ".webp": "image/webp"
+    };
 
     if (
         file.fieldname === "profile_picture" &&
-        allowedImages.includes(file.mimetype)
+        allowedImageTypes[extension] === file.mimetype
     ) {
         return cb(null, true);
     }
 
     if (
         file.fieldname === "note_file" &&
-        allowedDocuments.includes(file.mimetype)
+        extension === ".pdf" &&
+        file.mimetype === "application/pdf"
     ) {
         return cb(null, true);
     }
