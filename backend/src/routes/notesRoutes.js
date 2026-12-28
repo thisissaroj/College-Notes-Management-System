@@ -5,6 +5,7 @@ const path = require("path");
 const db = require("../config/db");
 const authMiddleware = require("../middleware/authMiddleware");
 const { uploadNoteFile } = require("../middleware/uploadMiddleware");
+const validateNoteInput = require("../utils/noteValidation");
 
 const router = express.Router();
 
@@ -41,17 +42,20 @@ const removeStoredNoteFile = (filePath) => {
 
 // CREATE NOTE WITH PDF UPLOAD
 router.post("/", authMiddleware, uploadNoteFile, (req, res) => {
-    const { title, description } = req.body;
+    const validation = validateNoteInput(req.body || {});
 
-    if (!title || !title.trim() || !req.file) {
+    if (!validation.valid || !req.file) {
         removeUploadedFile(req.file);
 
         return res.status(400).json({
             success: false,
-            message: "Title and PDF file are required."
+            message: validation.valid
+                ? "Title and PDF file are required."
+                : validation.message
         });
     }
 
+    const { title, description } = validation.value;
     const fileName = req.file.originalname;
     const filePath = `/uploads/notes/${req.file.filename}`;
 
@@ -64,8 +68,8 @@ router.post("/", authMiddleware, uploadNoteFile, (req, res) => {
     db.query(
         sql,
         [
-            title.trim(),
-            description ? description.trim() : null,
+            title,
+            description,
             fileName,
             filePath,
             req.user.id
@@ -123,18 +127,19 @@ router.get("/", authMiddleware, (req, res) => {
 
 // UPDATE NOTE
 router.put("/:id", authMiddleware, uploadNoteFile, (req, res) => {
-    const { title, description } = req.body;
+    const validation = validateNoteInput(req.body || {});
     const noteId = req.params.id;
 
-    if (!title || !title.trim()) {
+    if (!validation.valid) {
         removeUploadedFile(req.file);
 
         return res.status(400).json({
             success: false,
-            message: "Note title is required."
+            message: validation.message
         });
     }
 
+    const { title, description } = validation.value;
     const fileName = req.file ? req.file.originalname : null;
     const filePath = req.file
         ? `/uploads/notes/${req.file.filename}`
@@ -185,8 +190,8 @@ router.put("/:id", authMiddleware, uploadNoteFile, (req, res) => {
             db.query(
                 sql,
                 [
-                    title.trim(),
-                    description ? description.trim() : null,
+                    title,
+                    description,
                     fileName,
                     filePath,
                     noteId,
