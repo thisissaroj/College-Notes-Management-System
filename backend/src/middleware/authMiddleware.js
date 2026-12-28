@@ -16,7 +16,7 @@ const authMiddleware = (req, res, next) => {
     const token = bearerMatch[1];
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ["HS256"] });
         const validUserPayload = decoded
             && typeof decoded === "object"
             && Number.isSafeInteger(decoded.id)
