@@ -124,3 +124,34 @@ test("registration and login preserve intentional password whitespace", () => {
     assert.equal(registration.value.password, " secret123 ");
     assert.equal(login.value.password, " secret123 ");
 });
+
+test("registration and login reject email addresses with invalid formats", () => {
+    const invalidEmails = [
+        "missing-at.example.com",
+        "missing-domain@",
+        "@missing-local.example.com",
+        "contains spaces@example.com",
+        "two@@example.com"
+    ];
+
+    for (const email of invalidEmails) {
+        assert.equal(
+            validateRegistrationInput({
+                name: "Saroj",
+                email,
+                password: "secret123"
+            }).valid,
+            false,
+            `Registration should reject ${email}`
+        );
+
+        assert.equal(
+            validateLoginInput({
+                email,
+                password: "secret123"
+            }).valid,
+            false,
+            `Login should reject ${email}`
+        );
+    }
+});
