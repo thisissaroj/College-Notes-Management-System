@@ -96,3 +96,31 @@ test("registration and login reject whitespace-only passwords", () => {
     assert.equal(registration.valid, false);
     assert.equal(login.valid, false);
 });
+
+test("registration accepts a password at the six-character minimum", () => {
+    const result = validateRegistrationInput({
+        name: "Saroj",
+        email: "saroj@example.com",
+        password: "123456"
+    });
+
+    assert.equal(result.valid, true);
+    assert.equal(result.value.password, "123456");
+});
+
+test("registration and login preserve intentional password whitespace", () => {
+    const registration = validateRegistrationInput({
+        name: "Saroj",
+        email: "saroj@example.com",
+        password: " secret123 "
+    });
+    const login = validateLoginInput({
+        email: "saroj@example.com",
+        password: " secret123 "
+    });
+
+    assert.equal(registration.valid, true);
+    assert.equal(login.valid, true);
+    assert.equal(registration.value.password, " secret123 ");
+    assert.equal(login.value.password, " secret123 ");
+});
