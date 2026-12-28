@@ -307,3 +307,50 @@ test("upload file filter rejects unsupported upload fields", () => {
     assert.equal(receivedError.statusCode, 400);
     assert.equal(receivedError.message, "Invalid file type. Please upload an allowed file.");
 });
+
+test("error handler rejects non-error and out-of-range custom status codes", () => {
+    for (const statusCode of [200, 399, 600, "400"]) {
+        const res = createResponse();
+        const originalConsoleError = console.error;
+        console.error = () => {};
+
+        try {
+            errorHandler(
+                { statusCode, message: "Invalid custom status" },
+                {},
+                res,
+                () => {}
+            );
+        } finally {
+            console.error = originalConsoleError;
+        }
+
+        assert.equal(res.statusCode, 500);
+        assert.equal(res.body.message, "Internal Server Error");
+    }
+});
+
+test("error handler accepts valid 4xx and 5xx custom status codes", () => {
+    for (const statusCode of [401, 422, 503]) {
+        const res = createResponse();
+        const originalConsoleError = console.error;
+        console.error = () => {};
+
+        try {
+            errorHandler(
+                { statusCode, message: "Request rejected" },
+                {},
+                res,
+                () => {}
+            );
+        } finally {
+            console.error = originalConsoleError;
+        }
+
+        assert.equal(res.statusCode, statusCode);
+        assert.equal(
+            res.body.message,
+            statusCode >= 500 ? "Internal Server Error" : "Request rejected"
+        );
+    }
+});
