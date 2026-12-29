@@ -1,4 +1,5 @@
 const multer = require("multer");
+const crypto = require("crypto");
 const path = require("path");
 
 const createUploadError = (message) => {
@@ -21,9 +22,7 @@ const storage = multer.diskStorage({
 
     filename: (req, file, cb) => {
         const uniqueName =
-            Date.now() +
-            "-" +
-            Math.round(Math.random() * 1E9) +
+            crypto.randomUUID() +
             path.extname(file.originalname).toLowerCase();
 
         cb(null, uniqueName);
