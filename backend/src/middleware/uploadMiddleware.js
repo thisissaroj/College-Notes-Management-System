@@ -57,22 +57,32 @@ const fileFilter = (req, file, cb) => {
     cb(createUploadError("Invalid file type. Please upload an allowed file."));
 };
 
+// Bound multipart form parsing as well as uploaded file sizes.
+const uploadLimits = {
+    files: 1,
+    fields: 10,
+    parts: 11,
+    fieldNameSize: 100,
+    fieldSize: 64 * 1024
+};
+
 // Profile picture upload: maximum 2 MB
 const uploadProfilePicture = multer({
     storage,
     fileFilter,
-    limits: { fileSize: 2 * 1024 * 1024 }
+    limits: { ...uploadLimits, fileSize: 2 * 1024 * 1024 }
 }).single("profile_picture");
 
 // Academic PDF upload: maximum 10 MB
 const uploadNoteFile = multer({
     storage,
     fileFilter,
-    limits: { fileSize: 10 * 1024 * 1024 }
+    limits: { ...uploadLimits, fileSize: 10 * 1024 * 1024 }
 }).single("note_file");
 
 module.exports = {
     uploadProfilePicture,
     uploadNoteFile,
-    fileFilter
+    fileFilter,
+    uploadLimits
 };
