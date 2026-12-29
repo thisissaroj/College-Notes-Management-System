@@ -1,7 +1,10 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const validateRegistrationInput = (input = {}) => {
-    const { name, email, password } = input;
+    const values = input && typeof input === "object" && !Array.isArray(input)
+        ? input
+        : {};
+    const { name, email, password } = values;
 
     if (
         typeof name !== "string" ||
@@ -45,7 +48,10 @@ const validateRegistrationInput = (input = {}) => {
 };
 
 const validateLoginInput = (input = {}) => {
-    const { email, password } = input;
+    const values = input && typeof input === "object" && !Array.isArray(input)
+        ? input
+        : {};
+    const { email, password } = values;
 
     if (
         typeof email !== "string" ||
