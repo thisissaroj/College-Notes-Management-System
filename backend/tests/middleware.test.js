@@ -340,6 +340,28 @@ test("error handler rejects non-error and out-of-range custom status codes", () 
 });
 
 
+test("error handler rejects invalid standard status properties", () => {
+    for (const status of [200, 399, 600, "400"]) {
+        const res = createResponse();
+        const originalConsoleError = console.error;
+        console.error = () => {};
+
+        try {
+            errorHandler(
+                { status, message: "Untrusted status value" },
+                {},
+                res,
+                () => {}
+            );
+        } finally {
+            console.error = originalConsoleError;
+        }
+
+        assert.equal(res.statusCode, 500);
+        assert.equal(res.body.message, "Internal Server Error");
+    }
+});
+
 test("error handler preserves standard parser status codes", () => {
     const res = createResponse();
     const originalConsoleError = console.error;
