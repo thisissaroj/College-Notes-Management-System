@@ -153,7 +153,7 @@ The create-note request uses multipart form data with `title`, optional `descrip
 ## File access
 
 - Profile images are served under `/uploads/profiles/`.
-- Note documents are served under `/uploads/notes/` and the server applies JWT authentication to this path. Protected note-file responses also use no-store cache headers to reduce the risk of private PDFs being retained by browser or intermediary caches.
+- Note documents are served under `/uploads/notes/` and the server applies JWT authentication to this path. All protected note-file requests receive no-store cache headers before authentication, including rejected requests, to reduce the risk of private PDFs or authorization responses being retained by browser or intermediary caches.
 
 Uploaded files are stored in the backend uploads directory. Keep user-uploaded files and environment secrets out of source control.
 
@@ -192,7 +192,7 @@ npm.cmd --prefix frontend run build
 - Keep `.env` files and real credentials private.
 - Use test accounts and non-sensitive sample documents when demonstrating the application.
 - Set `CORS_ORIGINS` to the exact trusted frontend origins before deploying publicly.
-- Authentication routes (`/api/auth`) and protected note-file responses use `Cache-Control: no-store, no-cache, must-revalidate, private`, `Pragma: no-cache`, and `Expires: 0` headers to prevent sensitive responses and private PDFs from being stored by caches.
+- Authentication routes (`/api/auth`) and protected note-file requests use `Cache-Control: no-store, no-cache, must-revalidate, private`, `Pragma: no-cache`, and `Expires: 0` headers to prevent sensitive responses and private PDFs from being stored by caches.
 - All API and static-file responses receive `X-Content-Type-Options: nosniff` to prevent MIME sniffing, `X-Frame-Options: DENY` to prevent framing, `Referrer-Policy: strict-origin-when-cross-origin` to limit referrer details, `X-Permitted-Cross-Domain-Policies: none`, `X-DNS-Prefetch-Control: off`, and `X-Download-Options: noopen` headers.
 - Confirm your MySQL schema and local environment values before starting the application.
 
