@@ -8,6 +8,7 @@ const notFound = require("../src/middleware/notFound");
 const errorHandler = require("../src/middleware/errorHandler");
 const logger = require("../src/middleware/logger");
 const noStore = require("../src/middleware/noStore");
+const securityHeaders = require("../src/middleware/securityHeaders");
 const { fileFilter } = require("../src/middleware/uploadMiddleware");
 
 process.env.JWT_SECRET = "middleware-test-secret";
@@ -607,4 +608,19 @@ test("auth middleware rejects user IDs outside the safe integer range", () => {
     assert.equal(res.statusCode, 401);
     assert.equal(res.body.message, "Invalid or expired token.");
     assert.equal(nextCalled, false);
+});
+
+test("security headers include a restrictive content security policy", () => {
+    const res = createResponse();
+    let nextCalled = false;
+
+    securityHeaders({}, res, () => {
+        nextCalled = true;
+    });
+
+    assert.equal(
+        res.headers["Content-Security-Policy"],
+        "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none'"
+    );
+    assert.equal(nextCalled, true);
 });
