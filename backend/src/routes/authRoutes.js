@@ -2,6 +2,7 @@
 const express = require("express");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const fs = require("fs");
 const db = require("../config/db");
 const authMiddleware = require("../middleware/authMiddleware");
 const noStore = require("../middleware/noStore");
@@ -11,6 +12,17 @@ const {
 } = require("../middleware/uploadMiddleware");
 
 const router = express.Router();
+
+// Remove a newly uploaded profile picture when registration cannot be completed.
+const removeUploadedProfilePicture = (file) => {
+    if (!file) return;
+
+    fs.unlink(file.path, (error) => {
+        if (error && error.code !== "ENOENT") {
+            console.error("PROFILE PICTURE CLEANUP ERROR:", error.message);
+        }
+    });
+};
 
 // Prevent authentication responses from being cached
 router.use(noStore);
@@ -34,6 +46,8 @@ router.post(
 
             // Validate required fields
             if (!name || !email || !password) {
+                removeUploadedProfilePicture(req.file);
+
                 return res.status(400).json({
                     success: false,
                     message: "Please provide name, email and password."
@@ -41,6 +55,8 @@ router.post(
             }
 
             if (password.length < 6) {
+                removeUploadedProfilePicture(req.file);
+
                 return res.status(400).json({
                     success: false,
                     message: "Password must contain at least 6 characters."
@@ -54,6 +70,8 @@ router.post(
             );
 
             if (existingUsers.length > 0) {
+                removeUploadedProfilePicture(req.file);
+
                 return res.status(409).json({
                     success: false,
                     message: "Email is already registered."
@@ -88,6 +106,7 @@ router.post(
             });
 
         } catch (error) {
+            removeUploadedProfilePicture(req.file);
             console.error("REGISTRATION ERROR:", error);
 
             return res.status(500).json({
