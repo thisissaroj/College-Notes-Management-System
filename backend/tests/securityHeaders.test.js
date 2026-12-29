@@ -30,6 +30,8 @@ test("security headers middleware sets browser protection headers", () => {
         "strict-origin-when-cross-origin"
     );
     assert.equal(res.headers["X-Permitted-Cross-Domain-Policies"], "none");
+    assert.equal(res.headers["X-DNS-Prefetch-Control"], "off");
+    assert.equal(res.headers["X-Download-Options"], "noopen");
     assert.equal(nextCalled, true);
 });
 
