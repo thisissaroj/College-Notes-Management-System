@@ -9,7 +9,7 @@ const errorHandler = require("../src/middleware/errorHandler");
 const logger = require("../src/middleware/logger");
 const noStore = require("../src/middleware/noStore");
 const securityHeaders = require("../src/middleware/securityHeaders");
-const { fileFilter } = require("../src/middleware/uploadMiddleware");
+const { fileFilter, uploadLimits } = require("../src/middleware/uploadMiddleware");
 
 process.env.JWT_SECRET = "middleware-test-secret";
 
@@ -649,5 +649,15 @@ test("error handler returns a safe message for malformed JSON request bodies", (
     assert.deepEqual(res.body, {
         success: false,
         message: "Invalid JSON request body."
+    });
+});
+
+test("upload middleware applies limits to multipart form fields and parts", () => {
+    assert.deepEqual(uploadLimits, {
+        files: 1,
+        fields: 10,
+        parts: 11,
+        fieldNameSize: 100,
+        fieldSize: 64 * 1024
     });
 });
