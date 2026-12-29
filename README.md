@@ -152,20 +152,29 @@ Uploaded files are stored in the backend uploads directory. Keep user-uploaded f
 
 ## Testing and production build
 
-Build the frontend with:
+Run the backend test suite from the repository root:
 
 ```bash
-cd frontend
-npm run build
+npm.cmd --prefix backend test
 ```
 
-Run the backend middleware tests from the `backend` directory with:
+The backend uses Node.js's built-in test runner. The automated tests cover:
+
+- Registration and login input validation, including email normalization and password boundaries.
+- Required database environment configuration and database health-check success and failure cases.
+- JWT bearer-header parsing, token expiry, not-before enforcement, allowed signing algorithms, and user-claim validation.
+- Request logging and removal of query-string secrets from logged paths.
+- Standard not-found and error-handler responses, including safe status-code handling.
+- Upload field, file-size, MIME type, and filename-extension validation.
+- Note title, description, and note ID validation.
+
+The tests do not require a live MySQL connection. Use Postman separately to exercise the API routes and database integration.
+
+Build the frontend for production:
 
 ```bash
-npm test
+npm.cmd --prefix frontend run build
 ```
-
-The tests use Node.js's built-in test runner and cover missing, invalid, and valid JWT bearer tokens, the standard 404 response, and error-handler responses. They do not require a live MySQL connection. Use Postman separately to exercise the API routes and database integration.
 
 ## Security and configuration notes
 
