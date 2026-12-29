@@ -339,6 +339,27 @@ test("error handler rejects non-error and out-of-range custom status codes", () 
     }
 });
 
+
+test("error handler preserves standard parser status codes", () => {
+    const res = createResponse();
+    const originalConsoleError = console.error;
+    console.error = () => {};
+
+    try {
+        errorHandler(
+            { status: 413, message: "Payload too large" },
+            {},
+            res,
+            () => {}
+        );
+    } finally {
+        console.error = originalConsoleError;
+    }
+
+    assert.equal(res.statusCode, 413);
+    assert.equal(res.body.message, "Payload too large");
+});
+
 test("error handler accepts valid 4xx and 5xx custom status codes", () => {
     for (const statusCode of [401, 422, 503]) {
         const res = createResponse();
