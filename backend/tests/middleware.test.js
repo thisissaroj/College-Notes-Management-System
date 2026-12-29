@@ -547,3 +547,21 @@ test("no-store middleware continues the request", () => {
 
     assert.equal(nextCalls, 1);
 });
+
+test("auth middleware rejects user IDs outside the safe integer range", () => {
+    const token = jwt.sign(
+        { id: Number.MAX_SAFE_INTEGER + 1, role: "Normal User" },
+        process.env.JWT_SECRET
+    );
+    const req = { headers: { authorization: `Bearer ${token}` } };
+    const res = createResponse();
+    let nextCalled = false;
+
+    authMiddleware(req, res, () => {
+        nextCalled = true;
+    });
+
+    assert.equal(res.statusCode, 401);
+    assert.equal(res.body.message, "Invalid or expired token.");
+    assert.equal(nextCalled, false);
+});
