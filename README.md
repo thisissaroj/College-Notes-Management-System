@@ -13,7 +13,7 @@ A full-stack web application for managing college study notes. The project uses 
 - Profile pictures are served from the public uploads directory. Note files are served through JWT-protected middleware.
 - Responsive homepage layout.
 - Authentication responses include no-cache headers to prevent sensitive responses from being stored by caches.
-- API responses include security headers to reduce MIME-sniffing, clickjacking, referrer information, DNS-prefetching, unsafe download-opening risks, and unnecessary browser permissions.
+- API responses include security headers to reduce MIME-sniffing, clickjacking, referrer information, DNS-prefetching, unsafe download-opening risks, and unnecessary browser permissions. A restrictive Content Security Policy also blocks content loading, framing, form submissions, and embedded objects in API responses.
 - Express framework identification is disabled so responses do not disclose the server framework through the default `X-Powered-By` header.
 
 ## Technology
