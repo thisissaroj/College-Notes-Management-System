@@ -1,5 +1,8 @@
 const validateNoteInput = (input = {}) => {
-    const { title, description } = input;
+    const values = input && typeof input === "object" && !Array.isArray(input)
+        ? input
+        : {};
+    const { title, description } = values;
 
     if (typeof title !== "string" || !title.trim()) {
         return {
