@@ -14,6 +14,9 @@ const authMiddleware = require("./src/middleware/authMiddleware");
 
 const app = express();
 
+// Do not expose the Express framework through the default response header.
+app.disable("x-powered-by");
+
 // Basic middleware
 app.use(cors(createCorsOptions()));
 app.use(securityHeaders);
