@@ -70,7 +70,11 @@ DB_PASSWORD=your_mysql_password
 DB_NAME=college_notes_db
 DB_PORT=3306
 JWT_SECRET=replace_with_a_long_random_secret
+# Optional comma-separated browser origins allowed to call the API:
+CORS_ORIGINS=http://localhost:5173
 ```
+
+If `CORS_ORIGINS` is omitted or empty, the backend allows the local Vite development origin `http://localhost:5173`. For a deployed frontend, set `CORS_ORIGINS` to its exact origin (or a comma-separated list of trusted origins), without trailing paths. Requests without an Origin header, such as local command-line API requests, remain allowed.
 
 Create the MySQL database named in `DB_NAME` and configure its tables according to the database schema used by this project. The application expects the `users` and `notes` tables and their fields referenced in the backend route queries.
 
@@ -167,6 +171,7 @@ The backend uses Node.js's built-in test runner. The automated tests cover:
 - Standard not-found and error-handler responses, including safe status-code handling.
 - Upload field, file-size, MIME type, and filename-extension validation.
 - Note title, description, and note ID validation.
+- CORS origin allowlist parsing and browser-origin decisions.
 
 The tests do not require a live MySQL connection. Use Postman separately to exercise the API routes and database integration.
 
@@ -181,7 +186,7 @@ npm.cmd --prefix frontend run build
 - Use a unique, strong `JWT_SECRET` in each environment.
 - Keep `.env` files and real credentials private.
 - Use test accounts and non-sensitive sample documents when demonstrating the application.
-- The backend currently enables CORS with its default configuration. Restrict allowed origins before deploying publicly.
+- Set `CORS_ORIGINS` to the exact trusted frontend origins before deploying publicly.
 - Confirm your MySQL schema and local environment values before starting the application.
 
 ## Development workflow
