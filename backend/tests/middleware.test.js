@@ -624,3 +624,30 @@ test("security headers include a restrictive content security policy", () => {
     );
     assert.equal(nextCalled, true);
 });
+
+test("error handler returns a safe message for malformed JSON request bodies", () => {
+    const res = createResponse();
+    const originalConsoleError = console.error;
+    console.error = () => {};
+
+    try {
+        errorHandler(
+            {
+                status: 400,
+                type: "entity.parse.failed",
+                message: "Unexpected token with parser details"
+            },
+            {},
+            res,
+            () => {}
+        );
+    } finally {
+        console.error = originalConsoleError;
+    }
+
+    assert.equal(res.statusCode, 400);
+    assert.deepEqual(res.body, {
+        success: false,
+        message: "Invalid JSON request body."
+    });
+});
