@@ -47,3 +47,12 @@ test("note validation treats omitted and blank descriptions as empty", () => {
         assert.equal(result.value.description, null);
     }
 });
+
+test("note validation safely rejects non-object request bodies", () => {
+    for (const input of [null, [], "invalid", 42, true]) {
+        const result = validateNoteInput(input);
+
+        assert.equal(result.valid, false);
+        assert.equal(result.message, "Note title is required.");
+    }
+});
