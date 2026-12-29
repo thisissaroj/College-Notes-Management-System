@@ -192,7 +192,7 @@ npm.cmd --prefix frontend run build
 - Use test accounts and non-sensitive sample documents when demonstrating the application.
 - Set `CORS_ORIGINS` to the exact trusted frontend origins before deploying publicly.
 - Authentication routes (`/api/auth`) use `Cache-Control: no-store, no-cache, must-revalidate, private`, `Pragma: no-cache`, and `Expires: 0` headers to prevent registration, login, and profile responses from being stored by caches.
-- All API and static-file responses receive `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Permitted-Cross-Domain-Policies: none` headers.
+- All API and static-file responses receive `X-Content-Type-Options: nosniff` to prevent MIME sniffing, `X-Frame-Options: DENY` to prevent framing, `Referrer-Policy: strict-origin-when-cross-origin` to limit referrer details, `X-Permitted-Cross-Domain-Policies: none`, `X-DNS-Prefetch-Control: off`, and `X-Download-Options: noopen` headers.
 - Confirm your MySQL schema and local environment values before starting the application.
 
 ## Development workflow
