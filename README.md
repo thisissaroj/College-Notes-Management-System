@@ -173,7 +173,7 @@ The backend uses Node.js's built-in test runner. The automated tests cover:
 - Request logging and removal of query-string secrets from logged paths.
 - No-store middleware headers to prevent authentication responses from being cached.
 - Browser security response headers for MIME-sniffing, clickjacking, referrer-policy protection, DNS-prefetch control, and safer download handling, plus restrictions on unused camera, microphone, and geolocation permissions.
-- Standard not-found and error-handler responses, including safe status-code handling.
+- Standard not-found and error-handler responses, including safe status-code handling and generic messages for malformed JSON request bodies.
 - Upload field, file-size, MIME type, and filename-extension validation.
 - Note title, description, and note ID validation.
 - CORS origin allowlist parsing and browser-origin decisions.
