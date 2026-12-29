@@ -15,7 +15,9 @@ const errorHandler = (err, req, res, next) => {
         : uploadStatusCode || 500;
     const message = statusCode >= 500
         ? "Internal Server Error"
-        : err.message || "Request failed";
+        : err.type === "entity.parse.failed"
+            ? "Invalid JSON request body."
+            : err.message || "Request failed";
 
     res.status(statusCode).json({
         success: false,
