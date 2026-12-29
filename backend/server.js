@@ -7,6 +7,7 @@ require("dotenv").config();
 
 const { createCorsOptions } = require("./src/config/corsOptions");
 const logger = require("./src/middleware/logger");
+const securityHeaders = require("./src/middleware/securityHeaders");
 const notFound = require("./src/middleware/notFound");
 const errorHandler = require("./src/middleware/errorHandler");
 const authMiddleware = require("./src/middleware/authMiddleware");
@@ -15,6 +16,7 @@ const app = express();
 
 // Basic middleware
 app.use(cors(createCorsOptions()));
+app.use(securityHeaders);
 app.use(express.json());
 app.use(logger);
 

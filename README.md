@@ -1,4 +1,3 @@
-
 # College Notes Management System
 
 A full-stack web application for managing college study notes. The project uses React and Vite for the frontend, Express for the backend API, and MySQL for data storage.
@@ -14,6 +13,7 @@ A full-stack web application for managing college study notes. The project uses 
 - Profile pictures are served from the public uploads directory. Note files are served through JWT-protected middleware.
 - Responsive homepage layout.
 - Authentication responses include no-cache headers to prevent sensitive responses from being stored by caches.
+- API responses include security headers to reduce MIME-sniffing, clickjacking, and referrer information risks.
 
 ## Technology
 
@@ -171,6 +171,7 @@ The backend uses Node.js's built-in test runner. The automated tests cover:
 - JWT bearer-header parsing, token expiry, not-before enforcement, allowed signing algorithms, and user-claim validation.
 - Request logging and removal of query-string secrets from logged paths.
 - No-store middleware headers to prevent authentication responses from being cached.
+- Browser security response headers for MIME-sniffing, clickjacking, and referrer-policy protection.
 - Standard not-found and error-handler responses, including safe status-code handling.
 - Upload field, file-size, MIME type, and filename-extension validation.
 - Note title, description, and note ID validation.
@@ -191,6 +192,7 @@ npm.cmd --prefix frontend run build
 - Use test accounts and non-sensitive sample documents when demonstrating the application.
 - Set `CORS_ORIGINS` to the exact trusted frontend origins before deploying publicly.
 - Authentication routes (`/api/auth`) use `Cache-Control: no-store, no-cache, must-revalidate, private`, `Pragma: no-cache`, and `Expires: 0` headers to prevent registration, login, and profile responses from being stored by caches.
+- All API and static-file responses receive `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Permitted-Cross-Domain-Policies: none` headers.
 - Confirm your MySQL schema and local environment values before starting the application.
 
 ## Development workflow
