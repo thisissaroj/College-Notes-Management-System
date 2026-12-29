@@ -661,3 +661,30 @@ test("upload middleware applies limits to multipart form fields and parts", () =
         fieldSize: 64 * 1024
     });
 });
+
+test("multipart text fields exceeding their size limit return HTTP 413", () => {
+    const res = createResponse();
+    const originalConsoleError = console.error;
+    console.error = () => {};
+
+    try {
+        errorHandler(
+            {
+                name: "MulterError",
+                code: "LIMIT_FIELD_VALUE",
+                message: "Field value too long"
+            },
+            {},
+            res,
+            () => {}
+        );
+    } finally {
+        console.error = originalConsoleError;
+    }
+
+    assert.equal(res.statusCode, 413);
+    assert.deepEqual(res.body, {
+        success: false,
+        message: "Field value too long"
+    });
+});
