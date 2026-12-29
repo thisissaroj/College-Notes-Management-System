@@ -11,6 +11,7 @@ const securityHeaders = require("./src/middleware/securityHeaders");
 const notFound = require("./src/middleware/notFound");
 const errorHandler = require("./src/middleware/errorHandler");
 const authMiddleware = require("./src/middleware/authMiddleware");
+const noStore = require("./src/middleware/noStore");
 
 const app = express();
 
@@ -35,6 +36,7 @@ app.use(
 app.use(
     "/uploads/notes",
     authMiddleware,
+    noStore,
     express.static(
         path.join(__dirname, "uploads", "notes")
     )
