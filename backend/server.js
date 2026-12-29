@@ -35,8 +35,8 @@ app.use(
 // Protect academic documents with JWT authentication
 app.use(
     "/uploads/notes",
-    authMiddleware,
     noStore,
+    authMiddleware,
     express.static(
         path.join(__dirname, "uploads", "notes")
     )
