@@ -155,3 +155,10 @@ test("registration and login reject email addresses with invalid formats", () =>
         );
     }
 });
+
+test("registration and login safely reject non-object request bodies", () => {
+    for (const input of [null, [], "invalid", 42, true]) {
+        assert.equal(validateRegistrationInput(input).valid, false);
+        assert.equal(validateLoginInput(input).valid, false);
+    }
+});
