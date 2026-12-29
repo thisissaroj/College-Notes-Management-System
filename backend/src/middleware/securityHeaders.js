@@ -6,7 +6,8 @@ const securityHeaders = (req, res, next) => {
         "X-Permitted-Cross-Domain-Policies": "none",
         "X-DNS-Prefetch-Control": "off",
         "X-Download-Options": "noopen",
-        "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+        "Content-Security-Policy": "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none'"
     });
 
     next();
