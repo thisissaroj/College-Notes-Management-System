@@ -1,3 +1,4 @@
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const jwt = require("jsonwebtoken");
@@ -6,14 +7,22 @@ const authMiddleware = require("../src/middleware/authMiddleware");
 const notFound = require("../src/middleware/notFound");
 const errorHandler = require("../src/middleware/errorHandler");
 const logger = require("../src/middleware/logger");
+const noStore = require("../src/middleware/noStore");
 const { fileFilter } = require("../src/middleware/uploadMiddleware");
 
 process.env.JWT_SECRET = "middleware-test-secret";
 
 function createResponse() {
+    const headers = {};
+
     return {
         statusCode: 200,
         body: null,
+        headers,
+        set(values) {
+            Object.assign(headers, values);
+            return this;
+        },
         status(code) {
             this.statusCode = code;
             return this;
@@ -473,7 +482,6 @@ test("auth middleware rejects signed tokens with invalid user claims", () => {
     }
 });
 
-
 test("auth middleware rejects tokens before their not-before time", () => {
     const token = jwt.sign(
         { id: 10, role: "Normal User" },
@@ -510,4 +518,32 @@ test("auth middleware rejects tokens signed with an unapproved algorithm", () =>
     assert.equal(res.statusCode, 401);
     assert.equal(res.body.message, "Invalid or expired token.");
     assert.equal(nextCalled, false);
+});
+
+test("no-store middleware sets private no-cache headers", () => {
+    const res = createResponse();
+    let nextCalled = false;
+
+    noStore({}, res, () => {
+        nextCalled = true;
+    });
+
+    assert.equal(
+        res.headers["Cache-Control"],
+        "no-store, no-cache, must-revalidate, private"
+    );
+    assert.equal(res.headers.Pragma, "no-cache");
+    assert.equal(res.headers.Expires, "0");
+    assert.equal(nextCalled, true);
+});
+
+test("no-store middleware continues the request", () => {
+    const res = createResponse();
+    let nextCalls = 0;
+
+    noStore({}, res, () => {
+        nextCalls += 1;
+    });
+
+    assert.equal(nextCalls, 1);
 });

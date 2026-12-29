@@ -1,30 +1,19 @@
- 
+
 const express = require("express");
-const fs = require("fs");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const db = require("../config/db");
 const authMiddleware = require("../middleware/authMiddleware");
+const noStore = require("../middleware/noStore");
+
 const {
     uploadProfilePicture
 } = require("../middleware/uploadMiddleware");
-const {
-    validateRegistrationInput,
-    validateLoginInput
-} = require("../utils/authValidation");
 
 const router = express.Router();
 
-// Remove a newly uploaded profile picture when registration does not complete.
-const removeUploadedProfilePicture = (file) => {
-    if (!file) return;
-
-    fs.unlink(file.path, (error) => {
-        if (error && error.code !== "ENOENT") {
-            console.error("PROFILE PICTURE CLEANUP ERROR:", error.message);
-        }
-    });
-};
+// Prevent authentication responses from being cached
+router.use(noStore);
 
 // ================= REGISTER =================
 
@@ -33,7 +22,9 @@ router.post(
     uploadProfilePicture,
     async (req, res) => {
         try {
-            // Profile picture is mandatory for normal users
+            const { name, email, password } = req.body;
+
+            // Profile picture is mandatory
             if (!req.file) {
                 return res.status(400).json({
                     success: false,
@@ -41,18 +32,20 @@ router.post(
                 });
             }
 
-            const validation = validateRegistrationInput(req.body || {});
-
-            if (!validation.valid) {
-                removeUploadedProfilePicture(req.file);
-
+            // Validate required fields
+            if (!name || !email || !password) {
                 return res.status(400).json({
                     success: false,
-                    message: validation.message
+                    message: "Please provide name, email and password."
                 });
             }
 
-            const { name, email, password } = validation.value;
+            if (password.length < 6) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Password must contain at least 6 characters."
+                });
+            }
 
             // Check existing email
             const [existingUsers] = await db.promise().query(
@@ -61,8 +54,6 @@ router.post(
             );
 
             if (existingUsers.length > 0) {
-                removeUploadedProfilePicture(req.file);
-
                 return res.status(409).json({
                     success: false,
                     message: "Email is already registered."
@@ -97,7 +88,6 @@ router.post(
             });
 
         } catch (error) {
-            removeUploadedProfilePicture(req.file);
             console.error("REGISTRATION ERROR:", error);
 
             return res.status(500).json({
@@ -112,16 +102,14 @@ router.post(
 
 router.post("/login", async (req, res) => {
     try {
-        const validation = validateLoginInput(req.body || {});
+        const { email, password } = req.body;
 
-        if (!validation.valid) {
+        if (!email || !password) {
             return res.status(400).json({
                 success: false,
-                message: validation.message
+                message: "Please provide email and password."
             });
         }
-
-        const { email, password } = validation.value;
 
         const [users] = await db.promise().query(
             "SELECT * FROM users WHERE email = ?",

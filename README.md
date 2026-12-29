@@ -1,3 +1,4 @@
+
 # College Notes Management System
 
 A full-stack web application for managing college study notes. The project uses React and Vite for the frontend, Express for the backend API, and MySQL for data storage.
@@ -12,6 +13,7 @@ A full-stack web application for managing college study notes. The project uses 
 - Note ownership checks: users can manage their own notes, while administrators can manage notes across users.
 - Profile pictures are served from the public uploads directory. Note files are served through JWT-protected middleware.
 - Responsive homepage layout.
+- Authentication responses include no-cache headers to prevent sensitive responses from being stored by caches.
 
 ## Technology
 
@@ -168,6 +170,7 @@ The backend uses Node.js's built-in test runner. The automated tests cover:
 - Required database environment configuration and database health-check success and failure cases.
 - JWT bearer-header parsing, token expiry, not-before enforcement, allowed signing algorithms, and user-claim validation.
 - Request logging and removal of query-string secrets from logged paths.
+- No-store middleware headers to prevent authentication responses from being cached.
 - Standard not-found and error-handler responses, including safe status-code handling.
 - Upload field, file-size, MIME type, and filename-extension validation.
 - Note title, description, and note ID validation.
@@ -187,6 +190,7 @@ npm.cmd --prefix frontend run build
 - Keep `.env` files and real credentials private.
 - Use test accounts and non-sensitive sample documents when demonstrating the application.
 - Set `CORS_ORIGINS` to the exact trusted frontend origins before deploying publicly.
+- Authentication routes (`/api/auth`) use `Cache-Control: no-store, no-cache, must-revalidate, private`, `Pragma: no-cache`, and `Expires: 0` headers to prevent registration, login, and profile responses from being stored by caches.
 - Confirm your MySQL schema and local environment values before starting the application.
 
 ## Development workflow
