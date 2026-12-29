@@ -13,7 +13,7 @@ A full-stack web application for managing college study notes. The project uses 
 - Profile pictures are served from the public uploads directory. Note files are served through JWT-protected middleware.
 - Responsive homepage layout.
 - Authentication responses include no-cache headers to prevent sensitive responses from being stored by caches.
-- API responses include security headers to reduce MIME-sniffing, clickjacking, referrer information, DNS-prefetching, and unsafe download-opening risks.
+- API responses include security headers to reduce MIME-sniffing, clickjacking, referrer information, DNS-prefetching, unsafe download-opening risks, and unnecessary browser permissions.
 
 ## Technology
 
@@ -171,7 +171,7 @@ The backend uses Node.js's built-in test runner. The automated tests cover:
 - JWT bearer-header parsing, token expiry, not-before enforcement, allowed signing algorithms, and user-claim validation.
 - Request logging and removal of query-string secrets from logged paths.
 - No-store middleware headers to prevent authentication responses from being cached.
-- Browser security response headers for MIME-sniffing, clickjacking, referrer-policy protection, DNS-prefetch control, and safer download handling.
+- Browser security response headers for MIME-sniffing, clickjacking, referrer-policy protection, DNS-prefetch control, and safer download handling, plus restrictions on unused camera, microphone, and geolocation permissions.
 - Standard not-found and error-handler responses, including safe status-code handling.
 - Upload field, file-size, MIME type, and filename-extension validation.
 - Note title, description, and note ID validation.
