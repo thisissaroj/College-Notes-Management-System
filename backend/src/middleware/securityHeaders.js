@@ -5,7 +5,8 @@ const securityHeaders = (req, res, next) => {
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "X-Permitted-Cross-Domain-Policies": "none",
         "X-DNS-Prefetch-Control": "off",
-        "X-Download-Options": "noopen"
+        "X-Download-Options": "noopen",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
     });
 
     next();
