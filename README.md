@@ -167,7 +167,7 @@ npm.cmd --prefix backend test
 The backend uses Node.js's built-in test runner. The automated tests cover:
 
 - Registration and login input validation, including email normalization and password boundaries.
-- Required database environment configuration and database health-check success and failure cases.
+- Required database environment configuration and database health-check success, failure, and asynchronous callback cases.
 - JWT bearer-header parsing, token expiry, not-before enforcement, allowed signing algorithms, and user-claim validation.
 - Request logging and removal of query-string secrets from logged paths.
 - No-store middleware headers to prevent authentication responses from being cached.
